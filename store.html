@@ -150,6 +150,7 @@ body:has(.ai-box.open) .ai-fab{display:none!important}
 <a href="javascript:void(0)" onclick="toggleDrawer();openLegalModal('terms')">📜 شروط الاستخدام</a>
 <a href="javascript:void(0)" onclick="toggleDrawer();openLegalModal('refund')">🔄 سياسة الاسترجاع</a>
 <a href="javascript:void(0)" onclick="toggleDrawer();document.getElementById('aboutModal').classList.add('show')">🏢 من نحن (VC Store 1)</a>
+<a href="javascript:void(0)" onclick="toggleDrawer();openKycModal()">🛡️ توثيق الهوية والكود الخاص</a>
 
     </div>
   </div>
@@ -769,6 +770,91 @@ async function silentTrackVisit() {
   } catch (e) {}
 }
 window.addEventListener('DOMContentLoaded', silentTrackVisit);
+async function openKycModal() {
+  const savedU = JSON.parse(localStorage.getItem('vc_user') || 'null');
+  if (!savedU) {
+    showVcAlert('تنبيه', 'يرجى تسجيل الدخول أولاً لتوثيق حسابك.', '🔒', () => location.href = 'login.html');
+    return;
+  }
+  document.getElementById('kycModal').classList.add('show');
+  const res = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + savedU.id, {
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+  });
+  const me = (await res.json())[0];
+  if (!me) return;
+
+  let uCode = me.user_code;
+  if (!uCode) {
+    uCode = 'VC-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + savedU.id, {
+      method: 'PATCH',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_code: uCode })
+    });
+  }
+  document.getElementById('kycUserCodeText').innerText = uCode;
+  document.getElementById('kycUidInput').value = uCode;
+
+  const box = document.getElementById('kycFormContainer');
+  if (me.is_verified || me.kyc_status === 'verified') {
+    box.innerHTML = `<div style="background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:12px;padding:14px;text-align:center;color:#10b981;font-weight:900">✅ حسابك موثّق رسمياً بشارة التوثيق!</div>`;
+  } else if (me.kyc_status === 'pending') {
+    box.innerHTML = `<div style="background:rgba(251,191,36,0.12);border:1px solid #fbbf24;border-radius:12px;padding:14px;text-align:center;color:#fbbf24;font-weight:900">⏳ طلب التوثيق الخاص بك قيد المراجعة من الإدارة.</div>`;
+  }
+}
+
+function compressIdImage(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 700;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitKycRequest() {
+  const name = document.getElementById('kycNameInput').value.trim();
+  const uid = document.getElementById('kycUidInput').value.trim();
+  const file = document.getElementById('kycFileInput').files[0];
+  const savedU = JSON.parse(localStorage.getItem('vc_user') || 'null');
+  const btn = document.getElementById('submitKycBtn');
+
+  if (!name || !file) {
+    showVcAlert('بيانات ناقصة', 'يرجى كتابة اسمك الكامل واختيار صورة البطاقة الشخصية.', '⚠️');
+    return;
+  }
+  btn.disabled = true; btn.innerText = 'جاري رفع البيانات... ⏳';
+  try {
+    const base64Img = await compressIdImage(file);
+    await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + savedU.id, {
+      method: 'PATCH',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        kyc_status: 'pending',
+        kyc_full_name: name,
+        kyc_uid: uid,
+        kyc_id_image: base64Img
+      })
+    });
+    document.getElementById('kycModal').classList.remove('show');
+    showVcAlert('تم إرسال طلبك! 🛡️', 'تم إرسال اسمك وكودك وصورة البطاقة للإدارة بنجاح، سيتم تفعيل شارة التوثيق فور المراجعة.', '✅');
+  } catch (e) {
+    showVcAlert('خطأ', 'تعذر إرسال الطلب، حاول مجدداً.', '❌');
+  } finally {
+    btn.disabled = false; btn.innerText = 'إرسال طلب التوثيق للمراجعة ✅';
+  }
+}
 
 </script>
   <div class="modal-overlay" id="legalModal" onclick="if(event.target===this)this.classList.remove('show')">
@@ -844,6 +930,37 @@ window.addEventListener('DOMContentLoaded', silentTrackVisit);
 
     <div style="text-align:center;font-size:0.74rem;color:#94a3b8;border-top:1px solid #1e2538;padding-top:10px">
       للتواصل والدعم الرسمي: <span style="color:#06b6d4;font-weight:800">vccard11@gmail.com</span>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="kycModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box" style="max-width:410px;text-align:right">
+    <button class="close-modal" onclick="document.getElementById('kycModal').classList.remove('show')">✕</button>
+    <div style="text-align:center;margin-bottom:12px">
+      <div style="font-size:1.8rem">🛡️</div>
+      <h3 style="font-size:1.1rem;font-weight:900;color:#fff">توثيق الحساب والكود الخاص</h3>
+      <p style="font-size:0.74rem;color:#94a3b8">احصل على شارة التوثيق الرسمية بجانب اسمك ومزايا إضافية</p>
+    </div>
+
+    <div style="background:#0b0e14;border:1px dashed #06b6d4;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:0.68rem;color:#94a3b8">كود العميل الخاص بك (UID)</div>
+        <div id="kycUserCodeText" style="font-size:1rem;font-weight:900;color:#fbbf24;letter-spacing:1px">...</div>
+      </div>
+      <button onclick="navigator.clipboard.writeText(document.getElementById('kycUserCodeText').innerText);showVcAlert('تم النسخ','تم نسخ كودك الخاص بنجاح!','📋')" style="background:#06b6d4;color:#000;border:none;padding:6px 12px;border-radius:8px;font-weight:900;font-size:0.75rem;cursor:pointer">نسخ الكود</button>
+    </div>
+
+    <div id="kycFormContainer">
+      <label style="font-size:0.75rem;color:#cbd5e1;font-weight:800">الاسم الكامل (كما في البطاقة):</label>
+      <input type="text" id="kycNameInput" placeholder="أدخل اسمك الثلاثي..." style="width:100%;padding:10px;margin:5px 0 10px;border-radius:10px;border:1px solid #2d3748;background:#0b0e14;color:#fff;box-sizing:border-box">
+
+      <label style="font-size:0.75rem;color:#cbd5e1;font-weight:800">رقم معرّف العميل (UID):</label>
+      <input type="text" id="kycUidInput" readonly style="width:100%;padding:10px;margin:5px 0 10px;border-radius:10px;border:1px solid #2d3748;background:#161c2c;color:#fbbf24;font-weight:900;box-sizing:border-box">
+
+      <label style="font-size:0.75rem;color:#cbd5e1;font-weight:800">صورة البطاقة الشخصية (وجه واضح):</label>
+      <input type="file" id="kycFileInput" accept="image/*" style="width:100%;padding:9px;margin:5px 0 14px;border-radius:10px;border:1px solid #2d3748;background:#0b0e14;color:#94a3b8;box-sizing:border-box">
+
+      <button id="submitKycBtn" onclick="submitKycRequest()" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;font-weight:900;font-size:0.9rem;cursor:pointer">إرسال طلب التوثيق للمراجعة ✅</button>
     </div>
   </div>
 </div>
