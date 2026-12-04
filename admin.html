@@ -394,17 +394,27 @@ window.switchTab = function(tab) {
 
   if (tab === 'kyc') {
     document.getElementById('adminListContainer').innerHTML = allProfiles.map(u => `
-      <div style="background:#121622;border:1px solid #232a3d;border-radius:14px;padding:13px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <div style="font-weight:900;color:#fff;font-size:0.9rem">${u.full_name || 'مستخدم'} ${u.is_verified ? '✅' : ''}</div>
-          <div style="font-size:0.75rem;color:#94a3b8">${u.email || ''}</div>
+      <div style="background:#121622;border:1px solid ${u.kyc_status === 'pending' ? '#fbbf24' : '#232a3d'};border-radius:14px;padding:13px;margin-bottom:9px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:900;color:#fff;font-size:0.92rem">
+              ${u.kyc_full_name || u.full_name || 'مستخدم'}
+              ${u.is_verified ? '<span style="background:linear-gradient(135deg,#06b6d4,#3b82f6);color:#fff;padding:2px 7px;border-radius:20px;font-size:0.68rem;margin-right:4px">✓ موثّق</span>' : ''}
+            </div>
+            <div style="font-size:0.74rem;color:#fbbf24;font-weight:800">UID: ${u.user_code || u.kyc_uid || '—'}</div>
+            <div style="font-size:0.72rem;color:#94a3b8">${u.email || ''}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${u.kyc_id_image ? `<button onclick="viewKycPhoto('${u.id}')" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:6px 10px;border-radius:8px;font-size:0.72rem;font-weight:800;cursor:pointer">🪪 عرض الهوية</button>` : ''}
+            <button onclick="approveKycUser('${u.id}', ${!u.is_verified})" style="background:${u.is_verified ? '#ef4444' : '#10b981'};color:#fff;border:none;padding:7px 11px;border-radius:8px;font-weight:800;font-size:0.72rem;cursor:pointer">
+              ${u.is_verified ? 'إلغاء التوثيق' : 'تأكيد وتوثيق ✅'}
+            </button>
+          </div>
         </div>
-        <button onclick="toggleUserVerify('${u.id}', ${!u.is_verified})" style="background:${u.is_verified ? '#ef4444' : '#10b981'};color:#fff;border:none;padding:8px 12px;border-radius:10px;font-weight:800;font-size:0.75rem;cursor:pointer">
-          ${u.is_verified ? 'إلغاء التوثيق' : 'توثيق الحساب 🛡️'}
-        </button>
       </div>`).join('');
     return;
   }
+
 
   if (typeof origSwitchTab === 'function') origSwitchTab(tab);
 };
@@ -416,6 +426,22 @@ async function toggleUserVerify(uid, status) {
     body: JSON.stringify({ is_verified: status })
   });
   showVcAlert(status ? 'تم التوثيق' : 'تم الإلغاء', status ? 'تم منح شارة التوثيق الرسمية للعميل بنجاح!' : 'تم إلغاء شارة التوثيق.', '🛡️');
+  if (typeof loadAllAdminData === 'function') loadAllAdminData();
+}
+function viewKycPhoto(uid) {
+  const u = allProfiles.find(x => String(x.id) === String(uid));
+  if (!u || !u.kyc_id_image) return;
+  const w = window.open('');
+  w.document.write(`<body style="background:#0b0e14;display:flex;justify-content:center;align-items:center;height:100vh;margin:0"><img src="${u.kyc_id_image}" style="max-width:95%;max-height:95%;border-radius:12px;border:2px solid #06b6d4"></body>`);
+}
+
+async function approveKycUser(uid, status) {
+  await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + uid, {
+    method: 'PATCH',
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ is_verified: status, kyc_status: status ? 'verified' : 'unverified' })
+  });
+  showVcAlert(status ? 'تم التوثيق بنجاح' : 'تم الإلغاء', status ? 'تم منح شارة التوثيق الاحترافية للعميل!' : 'تم إلغاء توثيق الحساب.', '🛡️');
   if (typeof loadAllAdminData === 'function') loadAllAdminData();
 }
 
