@@ -28,7 +28,7 @@
     <a href="store.html" style="color:#94a3b8;text-decoration:none;font-weight:900;font-size:1.1rem">❮</a>
     <h2 style="font-size:1.05rem;font-weight:900">🎮 سوق الحسابات الموثّقة</h2>
   </div>
-  <button class="btn-add" onclick="openSellModal()">➕ اعرض حسابك</button>
+  <button class="btn-add" onclick="openSellModal()">➕ اضافة حسابي</button>
 </header>
 
 <div class="grid" id="accountsGrid">
@@ -67,7 +67,7 @@
 </div>
 <script>
   const SB_URL = "https://supabase.co";
-  const SB_KEY = "sb_publishable_J0Skwu98R2z0NdRE_xSBw_fZ06jP1B";
+const SB_KEY = "sb_publishable_J0Skwu98R2z0NdRE_xSBw_fZ06jP1B";
 
   async function loadApprovedAccounts() {
     const grid = document.getElementById('accountsGrid');
@@ -204,5 +204,23 @@
 
   window.addEventListener('DOMContentLoaded', loadApprovedAccounts);
 </script>
+ <div class="modal" id="vcNiceAlert" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box" style="text-align:center;max-width:350px;border:1px solid rgba(6,182,212,0.4)">
+    <div id="vcAlertIcon" style="font-size:2.4rem;margin-bottom:8px">✅</div>
+    <h3 id="vcAlertTitle" style="font-size:1.05rem;font-weight:900;color:#fff;margin-bottom:6px"></h3>
+    <p id="vcAlertMsg" style="font-size:0.82rem;color:#94a3b8;line-height:1.6;margin-bottom:16px"></p>
+    <button onclick="document.getElementById('vcNiceAlert').classList.remove('show')" class="btn-add" style="width:100%;padding:11px">حسناً</button>
+  </div>
+</div>
+
+<script>
+  function showProAlert(icon, title, msg) {
+    document.getElementById('vcAlertIcon').innerText = icon;
+    document.getElementById('vcAlertTitle').innerText = title;
+    document.getElementById('vcAlertMsg').innerText = msg;
+    document.getElementById('vcNiceAlert').classList.add('show');
+  }
+</script>
+
 </body>
 </html>
