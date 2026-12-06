@@ -861,16 +861,33 @@ async function submitKycRequest() {
     btn.disabled = false; btn.innerText = 'إرسال طلب التوثيق للمراجعة ✅';
   }
 }
-// 1. تحديث فئات قسم الاتصالات بالليرة السورية الجديدة
-if (typeof CAT_DATA !== 'undefined') {
-  CAT_DATA.telecom = [
-    { name: "رصيد 10 ليرات سورية جديدة", price: 0.13 },
-    { name: "رصيد 25 ليرة سورية جديدة", price: 0.31 },
-    { name: "رصيد 50 ليرة سورية جديدة", price: 0.61 },
-    { name: "رصيد 100 ليرة سورية جديدة", price: 1.20 },
-    { name: "باقة إنترنت 5 GB (سيريتل / MTN)", price: 2.50 }
-  ];
-}
+
+const _origOpenCatModal = window.openCatModal;
+window.openCatModal = function(catKey) {
+  if (typeof _origOpenCatModal === 'function') _origOpenCatModal(catKey);
+  if (catKey === 'telecom') {
+    const telecomPkgs = [
+      { name: "رصيد 10 ليرات سورية جديدة", price: 0.13 },
+      { name: "رصيد 25 ليرة سورية جديدة", price: 0.31 },
+      { name: "رصيد 50 ليرة سورية جديدة", price: 0.61 },
+      { name: "رصيد 100 ليرة سورية جديدة", price: 1.20 },
+      { name: "باقة إنترنت 5 GB (سيريتل / MTN)", price: 2.50 }
+    ];
+    const grid = document.getElementById('catPkgGrid') || document.querySelector('.pkg-grid');
+    if (grid) {
+      grid.innerHTML = telecomPkgs.map((item, idx) => `
+        <div class="pkg-item ${idx === 0 ? 'active' : ''}" onclick="selectCatPkg(this, '${item.name}', ${item.price})">
+          <div class="pkg-name">${item.name}</div>
+          <div class="pkg-price">${typeof formatPrice === 'function' ? formatPrice(item.price) : '$' + item.price.toFixed(2)}</div>
+        </div>
+      `).join('');
+      const firstCard = grid.querySelector('.pkg-item');
+      if (firstCard && typeof selectCatPkg === 'function') {
+        selectCatPkg(firstCard, telecomPkgs[0].name, telecomPkgs[0].price);
+      }
+    }
+  }
+};
 
 // 2. ذكاء اصطناعي للتعرف التلقائي على شبكة الهاتف السوري (سيريتل / MTN)
 document.addEventListener('input', function(e) {
