@@ -1,3 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سوق الحسابات | VC Store 1</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
+  body{background:#0b0e14;color:#fff;padding-bottom:40px}
+  header{background:#121622;border-bottom:1px solid #232a3d;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+  .btn-add{background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;border:none;padding:9px 14px;border-radius:11px;font-weight:900;font-size:0.82rem;cursor:pointer}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;padding:16px;max-width:960px;margin:auto}
+  .acc-card{background:#121622;border:1px solid #232a3d;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .acc-img{width:100%;height:175px;object-fit:cover;background:#090d16}
+  .acc-body{padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+  .badge{background:rgba(6,182,212,0.15);color:#06b6d4;padding:3px 9px;border-radius:20px;font-size:0.7rem;font-weight:800;display:inline-block;margin-bottom:6px}
+  .buy-btn{width:100%;padding:11px;border-radius:12px;border:none;background:#10b981;color:#fff;font-weight:900;font-size:0.86rem;cursor:pointer;margin-top:10px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+  .modal.show{display:flex}
+  .modal-box{background:#121622;border:1px solid #2d3748;border-radius:20px;padding:20px;width:100%;max-width:410px}
+  input,select,textarea{width:100%;padding:11px;margin:6px 0 12px;border-radius:11px;border:1px solid #2d3748;background:#0b0e14;color:#fff;font-size:0.85rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px">
+    <a href="store.html" style="color:#94a3b8;text-decoration:none;font-weight:900;font-size:1.1rem">❮</a>
+    <h2 style="font-size:1.05rem;font-weight:900">🎮 سوق الحسابات الموثّقة</h2>
+  </div>
+  <button class="btn-add" onclick="openSellModal()">➕ اعرض حسابك</button>
+</header>
+
+<div class="grid" id="accountsGrid">
+  <div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:40px">جاري تحميل الحسابات المعروضة...</div>
+</div>
+
+<div class="modal" id="sellModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="font-size:1rem;font-weight:900">📤 إرسال حساب للمراجعة والعرض</h3>
+      <button onclick="document.getElementById('sellModal').classList.remove('show')" style="background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer">✕</button>
+    </div>
+
+    <label style="font-size:0.75rem;color:#94a3b8">اللعبة / المنصة:</label>
+    <select id="accGame">
+      <option value="PUBG Mobile">ببجي موبايل (PUBG Mobile)</option>
+      <option value="Free Fire">فري فاير (Free Fire)</option>
+      <option value="TikTok / Social">حساب تيك توك / تواصل</option>
+      <option value="أخرى">لعبة أو حساب آخر</option>
+    </select>
+
+    <label style="font-size:0.75rem;color:#94a3b8">عنوان الحساب:</label>
+    <input type="text" id="accTitle" placeholder="مثال: حساب ببجي لفل 72 مع أسلحة مطورة">
+
+    <label style="font-size:0.75rem;color:#94a3b8">وصف ومواصفات الحساب:</label>
+    <textarea id="accDesc" rows="2" placeholder="اكتب أبرز السكنات أو الربط..."></textarea>
+
+    <label style="font-size:0.75rem;color:#94a3b8">السعر المطلوب بالدولار ($):</label>
+    <input type="number" id="accPrice" placeholder="مثال: 15">
+
+    <label style="font-size:0.75rem;color:#94a3b8">صورة الحساب (لقطة شاشة واضحة):</label>
+    <input type="file" id="accImgFile" accept="image/*">
+
+    <button id="sendAccBtn" onclick="submitAccountForReview()" class="btn-add" style="width:100%;padding:12px;font-size:0.9rem">إرسال للإدارة للقبول ✅</button>
+  </div>
+</div>
 <script>
   const SB_URL = "https://supabase.co";
   const SB_KEY = "sb_publishable_J0Skwu98R2z0NdRE_xSBw_fZ06jP1B";
