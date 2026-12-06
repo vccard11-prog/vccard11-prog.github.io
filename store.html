@@ -861,6 +861,39 @@ async function submitKycRequest() {
     btn.disabled = false; btn.innerText = 'إرسال طلب التوثيق للمراجعة ✅';
   }
 }
+// 1. تحديث فئات قسم الاتصالات بالليرة السورية الجديدة
+if (typeof CAT_DATA !== 'undefined') {
+  CAT_DATA.telecom = [
+    { name: "رصيد 10 ليرات سورية جديدة", price: 0.13 },
+    { name: "رصيد 25 ليرة سورية جديدة", price: 0.31 },
+    { name: "رصيد 50 ليرة سورية جديدة", price: 0.61 },
+    { name: "رصيد 100 ليرة سورية جديدة", price: 1.20 },
+    { name: "باقة إنترنت 5 GB (سيريتل / MTN)", price: 2.50 }
+  ];
+}
+
+// 2. ذكاء اصطناعي للتعرف التلقائي على شبكة الهاتف السوري (سيريتل / MTN)
+document.addEventListener('input', function(e) {
+  if (e.target && (e.target.placeholder || '').includes('09XXXX')) {
+    const num = e.target.value.replace(/\D/g, '');
+    let badge = document.getElementById('aiCarrierBadge');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'aiCarrierBadge';
+      badge.style.cssText = 'margin-top:6px;font-size:0.78rem;font-weight:900;text-align:right;transition:0.2s';
+      e.target.parentNode.appendChild(badge);
+    }
+    if (num.length < 3) {
+      badge.innerHTML = '<span style="color:#94a3b8">🤖 AI: اكتب الرقم للتعرف التلقائي على الشبكة...</span>';
+    } else if (/^09(3|8|9)/.test(num)) {
+      badge.innerHTML = '<span style="color:#ef4444">🤖 AI تم التعرف: خط سيريتل (Syriatel) ✅</span>';
+    } else if (/^09(4|5|6)/.test(num)) {
+      badge.innerHTML = '<span style="color:#fbbf24">🤖 AI تم التعرف: خط إم تي إن (MTN) ✅</span>';
+    } else {
+      badge.innerHTML = '<span style="color:#f87171">⚠️ AI تنبيه: يرجى التأكد من بداية الرقم السوري (09...)</span>';
+    }
+  }
+});
 
 </script>
   <div class="modal-overlay" id="legalModal" onclick="if(event.target===this)this.classList.remove('show')">
