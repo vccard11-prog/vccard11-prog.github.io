@@ -1,0 +1,141 @@
+<script>
+  const SB_URL = "https://supabase.co";
+  const SB_KEY = "sb_publishable_J0Skwu98R2z0NdRE_xSBw_fZ06jP1B";
+
+  async function loadApprovedAccounts() {
+    const grid = document.getElementById('accountsGrid');
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/game_accounts?status=eq.approved&order=created_at.desc', {
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+      });
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        grid.innerHTML = `<div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:40px">لا توجد حسابات معروضة حالياً.<br><br><button class="btn-add" onclick="openSellModal()">كن أول من يعرض حسابه للبيع ➕</button></div>`;
+        return;
+      }
+      grid.innerHTML = rows.map(a => `
+        <div class="acc-card">
+          <img src="${a.image_url || ''}" class="acc-img" alt="صورة الحساب">
+          <div class="acc-body">
+            <div>
+              <span class="badge">${a.game_name}</span>
+              <h4 style="font-size:0.95rem;font-weight:900;margin-bottom:5px">${a.title}</h4>
+              <p style="font-size:0.78rem;color:#94a3b8;line-height:1.5">${a.description || ''}</p>
+            </div>
+            <div>
+              <div style="font-size:1.15rem;font-weight:900;color:#fbbf24;margin-top:10px">$${parseFloat(a.price).toFixed(2)}</div>
+              <button class="buy-btn" onclick="buyAccount('${a.id}', '${a.title.replace(/'/g,"")}', ${a.price})">شراء الحساب عبر المحفظة ⚡</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      grid.innerHTML = `<div style="text-align:center;color:#ef4444;grid-column:1/-1">تعذر تحميل الحسابات</div>`;
+    }
+  }
+
+  function openSellModal() {
+    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
+    if (!u) { alert('يرجى تسجيل الدخول أولاً لعرض حسابك.'); location.href = 'login.html'; return; }
+    document.getElementById('sellModal').classList.add('show');
+  }
+
+  function compressAccImg(file) {
+    return new Promise((resolve) => {
+      const r = new FileReader();
+      r.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const scale = Math.min(1, 750 / img.width);
+          c.width = img.width * scale; c.height = img.height * scale;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.75));
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function submitAccountForReview() {
+    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
+    const game = document.getElementById('accGame').value;
+    const title = document.getElementById('accTitle').value.trim();
+    const desc = document.getElementById('accDesc').value.trim();
+    const price = parseFloat(document.getElementById('accPrice').value);
+    const file = document.getElementById('accImgFile').files[0];
+    const btn = document.getElementById('sendAccBtn');
+
+    if (!title || !price || !file) { alert('يرجى تعبئة العنوان والسعر واختيار صورة الحساب.'); return; }
+    btn.disabled = true; btn.innerText = 'جاري الإرسال للإدارة... ⏳';
+    try {
+      const imgData = await compressAccImg(file);
+      await fetch(SB_URL + '/rest/v1/game_accounts', {
+        method: 'POST',
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          seller_email: u.email,
+          game_name: game,
+          title: title,
+          description: desc,
+          price: price,
+          image_url: imgData,
+          status: 'pending'
+        })
+      });
+      document.getElementById('sellModal').classList.remove('show');
+      alert('✅ تم إرسال حسابك إلى الإدارة بنجاح! سيظهر للعملاء فور المراجعة والقبول.');
+    } catch (e) {
+      alert('❌ حدث خطأ أثناء الإرسال.');
+    } finally {
+      btn.disabled = false; btn.innerText = 'إرسال للإدارة للقبول ✅';
+    }
+  }
+
+  async function buyAccount(accId, title, price) {
+    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
+    if (!u) { alert('سجّل دخولك أولاً للشراء.'); location.href = 'login.html'; return; }
+    if (!confirm(`تأكيد شراء (${title}) بسعر $${price.toFixed(2)} من محفظتك؟`)) return;
+
+    const pRes = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + u.id, {
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+    });
+    const prof = (await pRes.json())[0];
+    const bal = parseFloat(prof?.balance || 0);
+    if (bal < price) { alert('❌ رصيدك غير كافٍ، يرجى شحن المحفظة أولاً.'); location.href = 'deposit.html'; return; }
+
+    await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + u.id, {
+      method: 'PATCH',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ balance: parseFloat((bal - price).toFixed(2)) })
+    });
+
+    await fetch(SB_URL + '/rest/v1/orders_history', {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        order_code: 'ACC-' + Math.floor(10000 + Math.random() * 90000),
+        user_email: u.email,
+        order_type: 'order',
+        service_name: 'شراء حساب: ' + title,
+        target_info: 'ID: ' + accId,
+        amount: price,
+        status: 'pending'
+      })
+    });
+
+    await fetch(SB_URL + '/rest/v1/game_accounts?id=eq.' + accId, {
+      method: 'PATCH',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'sold' })
+    });
+
+    alert('✅ تم حجز الحساب بنجاح! سيتواصل معك فريق الإدارة لتسليم بيانات الحساب فوراً.');
+    loadApprovedAccounts();
+  }
+
+  window.addEventListener('DOMContentLoaded', loadApprovedAccounts);
+</script>
+</body>
+</html>
