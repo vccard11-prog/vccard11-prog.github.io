@@ -535,8 +535,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       } catch (e) {}
     }
   }
-
-  const savedU = JSON.parse(localStorage.getItem('vc_user') || 'null');
+ const savedU = JSON.parse(localStorage.getItem('vc_user') || 'null');
   if (savedU && savedU.id) {
     const authLink = document.getElementById('authLink');
     const profLink = document.getElementById('profileDrawerLink');
@@ -770,4 +769,294 @@ async function silentTrackVisit() {
         },
         body: JSON.stringify({ total_visits: nextCount })
       });
-      sessionStorage.setItem('vc_v_cou
+      sessionStorage.setItem('vc_v_counted', '1');
+    }
+  } catch (e) {}
+}
+window.addEventListener('DOMContentLoaded', silentTrackVisit);
+async function openKycModal() {
+  const savedU = JSON.parse(localStorage.getItem('vc_user') || 'null');
+  if (!savedU) {
+    showVcAlert('تنبيه', 'يرجى تسجيل الدخول أولاً لتوثيق حسابك.', '🔒', () => location.href = 'login.html');
+    return;
+  }
+  document.getElementById('kycModal').classList.add('show');
+  const res = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + savedU.id, {
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+  });
+  const me = (await res.json())[0];
+  if (!me) return;
+
+  let uCode = me.user_code;
+  if (!uCode) {
+    uCode = 'VC-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + savedU.id, {
+      method: 'PATCH',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_code: uCode })
+    });
+  }
+  document.getElementById('kycUserCodeText').innerText = uCode;
+  document.getElementById('kycUidInput').value = uCode;
+
+  const box = document.getElementById('kycFormContainer');
+  if (me.is_verified || me.kyc_status === 'verified') {
+    box.innerHTML = `<div style="background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:12px;padding:14px;text-align:center;color:#10b981;font-weight:900">✅ حسابك موثّق رسمياً بشارة التوثيق!</div>`;
+  } else if (me.kyc_status === 'pending') {
+    box.innerHTML = `<div style="background:rgba(251,191,36,0.12);border:1px solid #fbbf24;border-radius:12px;padding:14px;text-align:center;color:#fbbf24;font-weight:900">⏳ طلب التوثيق الخاص بك قيد المراجعة من الإدارة.</div>`;
+  }
+}
+
+function compressIdImage(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 700;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitKycRequest() {
+  const name = document.getElementById('kycNameInput').value.trim();
+  const uid = document.getElementById('kycUidInput').value.trim();
+  const file = document.getElementById('kycFileInput').files[0];
+  const savedU = JSON.parse(localStorage.getItem('vc_user') || 'null');
+  const btn = document.getElementById('submitKycBtn');
+
+  if (!name || !file) {
+    showVcAlert('بيانات ناقصة', 'يرجى كتابة اسمك الكامل واختيار صورة البطاقة الشخصية.', '⚠️');
+    return;
+  }
+  btn.disabled = true; btn.innerText = 'جاري رفع البيانات... ⏳';
+  try {
+    const base64Img = await compressIdImage(file);
+    await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + savedU.id, {
+      method: 'PATCH',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        kyc_status: 'pending',
+        kyc_full_name: name,
+        kyc_uid: uid,
+        kyc_id_image: base64Img
+      })
+    });
+    document.getElementById('kycModal').classList.remove('show');
+    showVcAlert('تم إرسال طلبك! 🛡️', 'تم إرسال اسمك وكودك وصورة البطاقة للإدارة بنجاح، سيتم تفعيل شارة التوثيق فور المراجعة.', '✅');
+  } catch (e) {
+    showVcAlert('خطأ', 'تعذر إرسال الطلب، حاول مجدداً.', '❌');
+  } finally {
+    btn.disabled = false; btn.innerText = 'إرسال طلب التوثيق للمراجعة ✅';
+  }
+}
+
+const _origOpenCatModal = window.openCatModal;
+window.openCatModal = function(catKey) {
+  if (typeof _origOpenCatModal === 'function') _origOpenCatModal(catKey);
+  if (catKey === 'telecom') {
+    const telecomPkgs = [
+      { name: "رصيد 10 ليرات سورية جديدة", price: 0.13 },
+      { name: "رصيد 25 ليرة سورية جديدة", price: 0.31 },
+      { name: "رصيد 50 ليرة سورية جديدة", price: 0.61 },
+      { name: "رصيد 100 ليرة سورية جديدة", price: 1.20 },
+      { name: "باقة إنترنت 5 GB (سيريتل / MTN)", price: 2.50 }
+    ];
+    const grid = document.getElementById('catPkgGrid') || document.querySelector('.pkg-grid');
+    if (grid) {
+      grid.innerHTML = telecomPkgs.map((item, idx) => `
+        <div class="pkg-item ${idx === 0 ? 'active' : ''}" onclick="selectCatPkg(this, '${item.name}', ${item.price})">
+          <div class="pkg-name">${item.name}</div>
+          <div class="pkg-price">${typeof formatPrice === 'function' ? formatPrice(item.price) : '$' + item.price.toFixed(2)}</div>
+        </div>
+      `).join('');
+      const firstCard = grid.querySelector('.pkg-item');
+      if (firstCard && typeof selectCatPkg === 'function') {
+        selectCatPkg(firstCard, telecomPkgs[0].name, telecomPkgs[0].price);
+      }
+    }
+  }
+};
+
+// 2. ذكاء اصطناعي للتعرف التلقائي على شبكة الهاتف السوري (سيريتل / MTN)
+document.addEventListener('input', function(e) {
+  if (e.target && (e.target.placeholder || '').includes('09XXXX')) {
+    const num = e.target.value.replace(/\D/g, '');
+    let badge = document.getElementById('aiCarrierBadge');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'aiCarrierBadge';
+      badge.style.cssText = 'margin-top:6px;font-size:0.78rem;font-weight:900;text-align:right;transition:0.2s';
+      e.target.parentNode.appendChild(badge);
+    }
+    if (num.length < 3) {
+      badge.innerHTML = '<span style="color:#94a3b8">🤖 AI: اكتب الرقم للتعرف التلقائي على الشبكة...</span>';
+    } else if (/^09(3|8|9)/.test(num)) {
+      badge.innerHTML = '<span style="color:#ef4444">🤖 AI تم التعرف: خط سيريتل (Syriatel) ✅</span>';
+    } else if (/^09(4|5|6)/.test(num)) {
+      badge.innerHTML = '<span style="color:#fbbf24">🤖 AI تم التعرف: خط إم تي إن (MTN) ✅</span>';
+    } else {
+      badge.innerHTML = '<span style="color:#f87171">⚠️ AI تنبيه: يرجى التأكد من بداية الرقم السوري (09...)</span>';
+    }
+  }
+});
+
+</script>
+  <div class="modal-overlay" id="legalModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box" style="max-height:80vh;overflow-y:auto">
+    <button class="close-modal" onclick="document.getElementById('legalModal').classList.remove('show')">✕</button>
+    <h3 id="legalTitle" style="font-size:1.1rem;font-weight:900;color:var(--secondary);margin-bottom:10px;padding-left:30px">العنوان</h3>
+    <div id="legalBody" style="font-size:0.84rem;color:#cbd5e1;line-height:1.75;white-space:pre-line"></div>
+  </div>
+  </div>
+  <div class="modal-overlay" id="currencyModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box" style="max-width:380px;text-align:center">
+    <button class="close-modal" onclick="document.getElementById('currencyModal').classList.remove('show')">✕</button>
+    <h3 style="font-size:1.05rem;font-weight:900;color:#fff;margin-bottom:4px">💱 اختر عملة العرض</h3>
+    <p style="font-size:0.75rem;color:#94a3b8;margin-bottom:14px">يتم تحويل الرصيد وأسعار جميع الباقات تلقائياً</p>
+
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <div class="cur-opt" id="opt-USD" onclick="selectModalCurrency('USD')" style="background:#0b0e14;border:1px solid #232a3d;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:0.2s">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:1.5rem">🇺🇸</span>
+          <div style="text-align:right"><div style="font-weight:900;font-size:0.88rem;color:#fff">دولار أمريكي</div><div style="font-size:0.7rem;color:#94a3b8">USD ($)</div></div>
+        </div>
+        <span class="cur-check" style="color:#06b6d4;font-weight:900">✓</span>
+      </div>
+
+      <div class="cur-opt" id="opt-AED" onclick="selectModalCurrency('AED')" style="background:#0b0e14;border:1px solid #232a3d;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:0.2s">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:1.5rem">🇦🇪</span>
+          <div style="text-align:right"><div style="font-weight:900;font-size:0.88rem;color:#fff">درهم إماراتي</div><div style="font-size:0.7rem;color:#94a3b8">AED (د.إ)</div></div>
+        </div>
+        <span class="cur-check" style="color:#06b6d4;font-weight:900;display:none">✓</span>
+      </div>
+
+      <div class="cur-opt" id="opt-SYP" onclick="selectModalCurrency('SYP')" style="background:#0b0e14;border:1px solid #232a3d;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:0.2s">
+        <div style="display:flex;align-items:center;gap:10px">
+          <svg width="26" height="19" viewBox="0 0 30 20" style="border-radius:4px;flex-shrink:0;box-shadow:0 2px 5px rgba(0,0,0,0.4)">
+            <rect width="30" height="6.66" y="0" fill="#007A3D"/>
+            <rect width="30" height="6.66" y="6.66" fill="#FFFFFF"/>
+            <rect width="30" height="6.68" y="13.32" fill="#000000"/>
+            <polygon points="8,7.8 8.6,9.5 10.4,9.5 8.9,10.5 9.5,12.2 8,11.2 6.5,12.2 7.1,10.5 5.6,9.5 7.4,9.5" fill="#CE1126"/>
+            <polygon points="15,7.8 15.6,9.5 17.4,9.5 15.9,10.5 16.5,12.2 15,11.2 13.5,12.2 14.1,10.5 12.6,9.5 14.4,9.5" fill="#CE1126"/>
+            <polygon points="22,7.8 22.6,9.5 24.4,9.5 22.9,10.5 23.5,12.2 22,11.2 20.5,12.2 21.1,10.5 19.6,9.5 21.4,9.5" fill="#CE1126"/>
+          </svg>
+          <div style="text-align:right"><div style="font-weight:900;font-size:0.88rem;color:#fff">ليرة سورية جديدة</div><div style="font-size:0.7rem;color:#94a3b8">SYP (ل.س)</div></div>
+        </div>
+        <span class="cur-check" style="color:#06b6d4;font-weight:900;display:none">✓</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="aboutModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box" style="max-width:420px;text-align:right;line-height:1.7">
+    <button class="close-modal" onclick="document.getElementById('aboutModal').classList.remove('show')">✕</button>
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-size:1.8rem;margin-bottom:4px">🚀</div>
+      <h3 style="font-size:1.15rem;font-weight:900;color:#fff">من نحن — VC Store 1</h3>
+      <p style="font-size:0.75rem;color:#06b6d4;font-weight:700">منصتك الرقمية المتكاملة للشحن والخدمات الفورية</p>
+    </div>
+
+    <div style="background:#0b0e14;border:1px solid #232a3d;border-radius:14px;padding:13px;font-size:0.82rem;color:#cbd5e1;margin-bottom:10px">
+      <strong style="color:#fff">VC Store 1</strong> هي منصة تجارة إلكترونية وخدمات رقمية متخصصة في شحن الألعاب العالمية، بطاقات الهدايا، وتفعيل التطبيقات والاشتراكات الرقمية بأعلى معايير السرعة والأمان.
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:0.76rem">
+      <div style="background:#121622;border:1px solid #1e2538;border-radius:11px;padding:10px">
+        <div style="color:#10b981;font-weight:900">⚡ تنفيذ فوري</div>
+        <div style="color:#94a3b8;margin-top:2px">معالجة آلية للطلبات على مدار 24 ساعة.</div>
+      </div>
+      <div style="background:#121622;border:1px solid #1e2538;border-radius:11px;padding:10px">
+        <div style="color:#fbbf24;font-weight:900">🛡️ أمان وموثوقية</div>
+        <div style="color:#94a3b8;margin-top:2px">حماية كاملة للمحافظ وشفافية تامة في الأسعار.</div>
+      </div>
+    </div>
+
+    <div style="text-align:center;font-size:0.74rem;color:#94a3b8;border-top:1px solid #1e2538;padding-top:10px">
+      للتواصل والدعم الرسمي: <span style="color:#06b6d4;font-weight:800">vccard11@gmail.com</span>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="kycModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box" style="max-width:410px;text-align:right">
+    <button class="close-modal" onclick="document.getElementById('kycModal').classList.remove('show')">✕</button>
+    <div style="text-align:center;margin-bottom:12px">
+      <div style="font-size:1.8rem">🛡️</div>
+      <h3 style="font-size:1.1rem;font-weight:900;color:#fff">توثيق الحساب والكود الخاص</h3>
+      <p style="font-size:0.74rem;color:#94a3b8">احصل على شارة التوثيق الرسمية بجانب اسمك ومزايا إضافية</p>
+    </div>
+
+    <div style="background:#0b0e14;border:1px dashed #06b6d4;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:0.68rem;color:#94a3b8">كود العميل الخاص بك (UID)</div>
+        <div id="kycUserCodeText" style="font-size:1rem;font-weight:900;color:#fbbf24;letter-spacing:1px">...</div>
+      </div>
+      <button onclick="navigator.clipboard.writeText(document.getElementById('kycUserCodeText').innerText);showVcAlert('تم النسخ','تم نسخ كودك الخاص بنجاح!','📋')" style="background:#06b6d4;color:#000;border:none;padding:6px 12px;border-radius:8px;font-weight:900;font-size:0.75rem;cursor:pointer">نسخ الكود</button>
+    </div>
+
+    <div id="kycFormContainer">
+      <label style="font-size:0.75rem;color:#cbd5e1;font-weight:800">الاسم الكامل (كما في البطاقة):</label>
+      <input type="text" id="kycNameInput" placeholder="أدخل اسمك الثلاثي..." style="width:100%;padding:10px;margin:5px 0 10px;border-radius:10px;border:1px solid #2d3748;background:#0b0e14;color:#fff;box-sizing:border-box">
+
+      <label style="font-size:0.75rem;color:#cbd5e1;font-weight:800">رقم معرّف العميل (UID):</label>
+      <input type="text" id="kycUidInput" readonly style="width:100%;padding:10px;margin:5px 0 10px;border-radius:10px;border:1px solid #2d3748;background:#161c2c;color:#fbbf24;font-weight:900;box-sizing:border-box">
+
+      <label style="font-size:0.75rem;color:#cbd5e1;font-weight:800">صورة البطاقة الشخصية (وجه واضح):</label>
+      <input type="file" id="kycFileInput" accept="image/*" style="width:100%;padding:9px;margin:5px 0 14px;border-radius:10px;border:1px solid #2d3748;background:#0b0e14;color:#94a3b8;box-sizing:border-box">
+
+      <button id="submitKycBtn" onclick="submitKycRequest()" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;font-weight:900;font-size:0.9rem;cursor:pointer">إرسال طلب التوثيق للمراجعة ✅</button>
+    </div>
+  </div>
+</div>
+<div id="vcNetOverlay">
+  <div style="background:linear-gradient(145deg,#131929,#0b0e14);border:1px solid rgba(239,68,68,0.35);border-radius:24px;padding:28px 22px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.7)">
+    <div class="net-radar">📡</div>
+    <h3 id="vcNetTitle" style="font-size:1.15rem;font-weight:900;color:#fff;margin-bottom:6px">انقطع الاتصال بالإنترنت</h3>
+    <p id="vcNetDesc" style="font-size:0.8rem;color:#94a3b8;line-height:1.6;margin-bottom:18px">يرجى التحقق من شبكة الواي فاي أو بيانات الهاتف، ثم الضغط على إعادة المحاولة.</p>
+    <button onclick="retryVcConnection()" style="width:100%;padding:13px;border-radius:14px;border:none;background:linear-gradient(135deg,#06b6d4,#7c3aed);color:#fff;font-weight:900;font-size:0.92rem;cursor:pointer;box-shadow:0 6px 20px rgba(6,182,212,0.35)">إعادة المحاولة 🔄</button>
+  </div>
+</div>
+
+<script>
+  function checkVcNetwork() {
+    const ov = document.getElementById('vcNetOverlay');
+    if (!navigator.onLine) {
+      document.getElementById('vcNetTitle').innerText = 'انقطع الاتصال بالإنترنت';
+      document.getElementById('vcNetDesc').innerText = 'لا يوجد اتصال بالشبكة حالياً، تأكد من الإنترنت للمتابعة.';
+      ov.classList.add('show');
+    } else if (navigator.connection && (navigator.connection.effectiveType === 'slow-2g' || navigator.connection.effectiveType === '2g')) {
+      document.getElementById('vcNetTitle').innerText = 'الاتصال بالإنترنت ضعيف جداً';
+      document.getElementById('vcNetDesc').innerText = 'الشبكة بطيئة حالياً، قد تتأخر بعض العمليات.';
+      ov.classList.add('show');
+    } else {
+      ov.classList.remove('show');
+    }
+  }
+
+  function retryVcConnection() {
+    if (navigator.onLine) {
+      document.getElementById('vcNetOverlay').classList.remove('show');
+      location.reload();
+    } else {
+      const btn = document.querySelector('#vcNetOverlay button');
+      btn.innerText = 'جاري الفحص... ⏳';
+      setTimeout(() => { btn.innerText = 'إعادة المحاولة 🔄'; }, 800);
+    }
+  }
+
+  window.addEventListener('offline', checkVcNetwork);
+  window.addEventListener('online', () => document.getElementById('vcNetOverlay').classList.remove('show'));
+  window.addEventListener('DOMContentLoaded', checkVcNetwork);
+</script>
+
+</body>
