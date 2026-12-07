@@ -125,7 +125,10 @@ body:has(.ai-box.open) .ai-fab{display:none!important}
 .net-radar{width:76px;height:76px;border-radius:50%;background:rgba(239,68,68,0.12);border:2px solid rgba(239,68,68,0.45);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;position:relative;font-size:2rem}
 .net-radar::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid #ef4444;animation:radarPulse 1.6s infinite}
 @keyframes radarPulse{0%{transform:scale(0.9);opacity:0.9}100%{transform:scale(1.45);opacity:0}}
+.cat-pro-img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block;transition:transform 0.3s ease}
+.service-card:hover .cat-pro-img{transform:scale(1.07)}
 
+ .service-card,.card-badge{z-index:1!import
 </style>
 </head>
  <body>
@@ -1087,6 +1090,47 @@ document.addEventListener('input', function(e) {
       setTimeout(() => sp.remove(), 550);
     }
   }, 1300);
+</script>
+<style>
+  .vc-cat-photo{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block;transition:transform 0.35s cubic-bezier(0.2,0.8,0.2,1);box-shadow:0 4px 12px rgba(0,0,0,0.35)}
+  .service-card:hover .vc-cat-photo{transform:scale(1.08)}
+  .service-card,.card-badge{z-index:1!important}
+</style>
+
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const catImages = [
+      { key: 'الألعاب', file: 'img1.png' },
+      { key: 'التطبيقات', file: 'img2.png' },
+      { key: 'البطاقات', file: 'img3.png' },
+      { key: 'الاتصالات', file: 'img4.png' },
+      { key: 'الحسابات', file: 'img5.png' }
+    ];
+
+    document.querySelectorAll('.service-card').forEach(card => {
+      const name = card.dataset.name || card.innerText || '';
+      const visualBox = card.querySelector('.card-visual');
+      if (!visualBox) return;
+
+      const match = catImages.find(c => name.includes(c.key));
+      if (match) {
+        const oldIcon = visualBox.innerHTML;
+        const img = document.createElement('img');
+        img.src = match.file;
+        img.className = 'vc-cat-photo';
+        img.alt = match.key;
+        img.onload = () => {
+          visualBox.style.padding = '0';
+          visualBox.style.overflow = 'hidden';
+          visualBox.innerHTML = '';
+          visualBox.appendChild(img);
+        };
+        img.onerror = () => {
+          visualBox.innerHTML = oldIcon;
+        };
+      }
+    });
+  });
 </script>
 
 </body>
