@@ -1132,6 +1132,94 @@ document.addEventListener('input', function(e) {
     });
   });
 </script>
+<style>
+  /* 1. تفعيل تقنية الانتقال السينمائي الأصلي بين الصفحات (Cross-Document View Transitions) */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: 0.26s cubic-bezier(0.4, 0, 0.2, 1) both vcSlideOut;
+  }
+
+  ::view-transition-new(root) {
+    animation: 0.30s cubic-bezier(0.2, 0.8, 0.2, 1) both vcSlideIn;
+  }
+
+  @keyframes vcSlideOut {
+    from { opacity: 1; transform: scale(1) translateX(0); }
+    to   { opacity: 0; transform: scale(0.97) translateX(-18px); }
+  }
+
+  @keyframes vcSlideIn {
+    from { opacity: 0; transform: scale(1.02) translateX(18px); }
+    to   { opacity: 1; transform: scale(1) translateX(0); }
+  }
+
+  /* 2. نظام احتياطي فائق النعومة للمتصفحات القديمة */
+  body {
+    background-color: #090d16;
+    animation: vcFallbackEnter 0.25s ease-out;
+  }
+  @keyframes vcFallbackEnter {
+    from { opacity: 0.6; }
+    to   { opacity: 1; }
+  }
+
+  /* 3. شريط تحميل علوي نيون سريع الاستجابة */
+  #vcNeonBar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4, #fbbf24);
+    z-index: 99999999;
+    box-shadow: 0 0 12px #06b6d4;
+    transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+  }
+
+  /* 4. استجابة لمس نابضة 60fps للبطاقات والأزرار */
+  .service-card, .action-btn, .pill-btn, .btn-glow, .acc-card {
+    will-change: transform;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  }
+  .service-card:active, .action-btn:active, .pill-btn:active, .btn-glow:active {
+    transform: scale(0.95) !important;
+  }
+</style>
+
+<div id="vcNeonBar"></div>
+
+<script>
+  (function() {
+    const prefetched = new Set();
+
+    // تحميل مسبق ذكي للصفحة في الخلفية بمجرد لمس أي رابط أو بطاقة
+    function warmPage(url) {
+      if (!url || prefetched.has(url) || !url.includes('.html')) return;
+      prefetched.add(url);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url;
+      document.head.appendChild(link);
+    }
+
+    document.addEventListener('touchstart', function(e) {
+      const el = e.target.closest('a, [onclick]');
+      if (!el) return;
+      const href = el.getAttribute('href') || (el.getAttribute('onclick') || '').match(/['"]([^'"]+\.html)['"]/)?.[1];
+      if (href) warmPage(href);
+    }, { passive: true });
+
+    // تشغيل شريط التقدم النيون فوراً عند بدء الانتقال لأي صفحة
+    window.addEventListener('beforeunload', function() {
+      const bar = document.getElementById('vcNeonBar');
+      if (bar) bar.style.width = '88%';
+    });
+  })();
+</script>
 
 
 </body>
