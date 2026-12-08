@@ -1487,6 +1487,170 @@ document.addEventListener('input', function(e) {
     }
   }, 1450);
 </script>
+<style>
+  #vcCinemaIntro {
+    position: fixed;
+    inset: 0;
+    background: #06080f;
+    z-index: 99999999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s ease;
+  }
+  /* إضاءات خلفية متحركة كالفيديو (Ambient Video Glows) */
+  .vc-orb-1, .vc-orb-2 {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    filter: blur(75px);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .vc-orb-1 {
+    background: #7c3aed;
+    top: 15%;
+    right: -10%;
+    animation: orbFloat1 3.5s ease-in-out infinite alternate;
+  }
+  .vc-orb-2 {
+    background: #06b6d4;
+    bottom: 15%;
+    left: -10%;
+    animation: orbFloat2 3.5s ease-in-out infinite alternate;
+  }
+  @keyframes orbFloat1 {
+    from { transform: translate(0, 0) scale(0.9); }
+    to { transform: translate(-45px, 35px) scale(1.2); }
+  }
+  @keyframes orbFloat2 {
+    from { transform: translate(0, 0) scale(1.1); }
+    to { transform: translate(45px, -35px) scale(0.85); }
+  }
+
+  /* حاوية الشعار مع هالة ضوئية دوارة */
+  .vc-cinema-stage {
+    position: relative;
+    width: 124px;
+    height: 124px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+  .vc-cinema-halo {
+    position: absolute;
+    inset: -6px;
+    border-radius: 34px;
+    background: conic-gradient(from 0deg, #06b6d4, #7c3aed, #fbbf24, #06b6d4);
+    animation: haloSpin 2.4s linear infinite;
+    filter: blur(8px);
+    opacity: 0.85;
+  }
+  @keyframes haloSpin {
+    to { transform: rotate(360deg); }
+  }
+  .vc-cinema-logo {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    border-radius: 30px;
+    overflow: hidden;
+    background: #0b0e14;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    animation: cinemaZoomIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    z-index: 2;
+  }
+  .vc-cinema-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  @keyframes cinemaZoomIn {
+    0% { opacity: 0; transform: scale(0.55) translateY(25px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .vc-cinema-title {
+    position: relative;
+    z-index: 2;
+    margin-top: 22px;
+    font-size: 1.65rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    background: linear-gradient(90deg, #ffffff, #38bdf8, #fbbf24);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: textReveal 0.7s ease 0.25s both;
+  }
+  .vc-cinema-sub {
+    position: relative;
+    z-index: 2;
+    margin-top: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #94a3b8;
+    animation: textReveal 0.7s ease 0.4s both;
+  }
+  @keyframes textReveal {
+    from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+    to { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+
+  .vc-cinema-bar-bg {
+    position: relative;
+    z-index: 2;
+    width: 180px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    margin-top: 24px;
+    overflow: hidden;
+    animation: textReveal 0.6s ease 0.5s both;
+  }
+  .vc-cinema-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4, #fbbf24);
+    border-radius: 10px;
+    animation: barProgress 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  }
+  @keyframes barProgress {
+    to { width: 100%; }
+  }
+</style>
+
+<div id="vcCinemaIntro">
+  <div class="vc-orb-1"></div>
+  <div class="vc-orb-2"></div>
+  <div class="vc-cinema-stage">
+    <div class="vc-cinema-halo"></div>
+    <div class="vc-cinema-logo">
+      <img src="Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg" alt="VC Store 1">
+    </div>
+  </div>
+  <div class="vc-cinema-title">VC STORE 1</div>
+  <div class="vc-cinema-sub">عالم الشحن الفوري والبطاقات الرقمية ⚡</div>
+  <div class="vc-cinema-bar-bg">
+    <div class="vc-cinema-bar-fill"></div>
+  </div>
+</div>
+
+<script>
+  setTimeout(() => {
+    const intro = document.getElementById('vcCinemaIntro');
+    if (intro) {
+      intro.style.opacity = '0';
+      intro.style.transform = 'scale(1.08)';
+      setTimeout(() => intro.remove(), 600);
+    }
+  }, 1650);
+</script>
 
 
 </body>
