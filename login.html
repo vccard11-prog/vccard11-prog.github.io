@@ -7,8 +7,8 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
   body{background:radial-gradient(circle at top right,#161d31,#090d16 70%);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-  .glass-card{background:rgba(18,22,34,0.9);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.08);border-radius:24px;width:100%;max-width:410px;padding:28px 22px;box-shadow:0 20px 50px rgba(0,0,0,0.65)}
-  .header{text-align:center;margin-bottom:20px}
+  .glass-card{background:rgba(18,22,34,0.92);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.08);border-radius:24px;width:100%;max-width:410px;padding:26px 22px;box-shadow:0 20px 50px rgba(0,0,0,0.65)}
+  .header{text-align:center;margin-bottom:18px}
   .header h1{font-size:1.6rem;font-weight:900;letter-spacing:0.5px}
   .header h1 span{color:#06b6d4}
   .header p{font-size:0.8rem;color:#94a3b8;margin-top:5px}
@@ -22,13 +22,19 @@
   select{width:100%;padding:12px;border-radius:12px;border:1px solid #262f45;background:#0b0e14;color:#fff;font-weight:800;font-size:0.84rem;outline:none;margin-bottom:12px}
   .action-btn{width:100%;padding:13px;border:none;border-radius:13px;background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;box-shadow:0 6px 20px rgba(6,182,212,0.25);transition:0.2s}
   .action-btn:disabled{opacity:0.6;cursor:not-allowed}
+  .google-btn{width:100%;padding:12px;margin-top:10px;border-radius:13px;border:1px solid #2d3748;background:#161c2c;color:#fff;font-weight:800;font-size:0.88rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:0.2s}
+  .google-btn:hover{border-color:#06b6d4;background:#1c2438}
+  .ref-trigger{width:100%;padding:10px;margin-top:10px;border-radius:12px;border:1px dashed rgba(251,191,36,0.45);background:rgba(251,191,36,0.07);color:#fbbf24;font-weight:800;font-size:0.82rem;cursor:pointer;transition:0.2s}
   .spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:rot 0.7s linear infinite;display:none}
   @keyframes rot{to{transform:rotate(360deg)}}
   .alert-box{margin-top:12px;padding:10px 12px;border-radius:11px;font-size:0.8rem;font-weight:800;text-align:center;display:none}
   .alert-err{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#fca5a5}
   .alert-ok{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7}
   .footer-link{display:block;text-align:center;margin-top:16px;color:#94a3b8;text-decoration:none;font-size:0.8rem;font-weight:700}
-  .footer-link:hover{color:#06b6d4}
+  .modal-bg{position:fixed;inset:0;background:rgba(5,8,15,0.85);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
+  .modal-bg.show{display:flex;animation:popIn 0.25s ease}
+  @keyframes popIn{from{opacity:0;transform:scale(0.93)}to{opacity:1;transform:scale(1)}}
+  .modal-card{background:#121622;border:1px solid rgba(6,182,212,0.4);border-radius:22px;padding:22px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.7)}
 </style>
 </head>
 <body>
@@ -61,17 +67,12 @@
 
   <div id="signupSourceWrap" style="display:none;text-align:right">
     <label style="font-size:0.76rem;color:#cbd5e1;font-weight:800;display:block;margin-bottom:5px">كيف علمت بمنصتنا؟</label>
-    <select id="refSourceSelect" onchange="toggleFriendCodeBox()">
+    <select id="refSourceSelect" onchange="if(this.value==='Friend')openRefModal()">
       <option value="AI">🤖 عبر الذكاء الاصطناعي (ChatGPT / Gemini)</option>
-      <option value="Friend">🎁 عن طريق صديق (لدي كود إحالة)</option>
+      <option value="Friend">🎁 عن طريق صديق (إدخال كود إحالة)</option>
       <option value="Social">📱 واتساب / تيليجرام / منصات التواصل</option>
       <option value="Other">🌐 مصدر آخر</option>
     </select>
-  </div>
-
-  <div id="friendRefBox" style="display:none;margin-bottom:12px;text-align:right;background:rgba(6,182,212,0.08);border:1px dashed #06b6d4;padding:10px;border-radius:12px">
-    <label style="font-size:0.74rem;color:#06b6d4;font-weight:900;display:block;margin-bottom:5px">🎁 أدخل كود الإحالة الخاص بصديقك:</label>
-    <input type="text" id="regFriendCode" placeholder="مثال: VC-8A4F1" style="width:100%;padding:10px;border-radius:10px;border:1px solid #2d3748;background:#0b0e14;color:#fbbf24;text-align:center;font-weight:900;text-transform:uppercase;outline:none">
   </div>
 
   <button type="button" class="action-btn" id="mainBtn" onclick="processAuth()">
@@ -79,14 +80,38 @@
     <span id="btnLabel">دخول إلى المتجر 🚀</span>
   </button>
 
+  <button type="button" class="google-btn" onclick="loginWithGoogle()">
+    <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+    <span>المتابعة باستخدام حساب Google</span>
+  </button>
+
+  <button type="button" class="ref-trigger" id="refTriggerBtn" onclick="openRefModal()">
+    🎁 هل لديك كود إحالة من صديق؟ اضغط هنا
+  </button>
+
   <div class="alert-box" id="alertBox"></div>
 
   <a href="store.html" class="footer-link">العودة لتصفح الخدمات ❮</a>
+</div>
+
+<!-- نافذة الإحالة المنبثقة الاحترافية -->
+<div class="modal-bg" id="refModal" onclick="if(event.target===this)closeRefModal()">
+  <div class="modal-card">
+    <div style="font-size:2.4rem;margin-bottom:6px">🎁</div>
+    <h3 style="font-size:1.1rem;font-weight:900;color:#fff;margin-bottom:6px">نظام مكافآت الإحالة</h3>
+    <p style="font-size:0.78rem;color:#94a3b8;line-height:1.5;margin-bottom:14px">أدخل كود الدعوة الخاص بصديقك ليتم ربطه بحسابك الجديد وتفعيل المكافأة فوراً</p>
+    <input type="text" id="modalRefInput" placeholder="أدخل الكود مثل: VC-8A4F1" style="width:100%;padding:12px;border-radius:12px;border:1px solid #06b6d4;background:#0b0e14;color:#fbbf24;text-align:center;font-weight:900;font-size:1rem;letter-spacing:1px;text-transform:uppercase;outline:none;margin-bottom:14px">
+    <div style="display:flex;gap:8px">
+      <button type="button" onclick="confirmRefCode()" class="action-btn" style="margin:0;flex:2">حفظ الكود ✅</button>
+      <button type="button" onclick="closeRefModal()" style="flex:1;border-radius:13px;border:1px solid #2d3748;background:#1a2032;color:#94a3b8;font-weight:800;cursor:pointer">إغلاق</button>
+    </div>
+  </div>
 </div>
 <script>
   const SB_URL = "https://supabase.co";
   const SB_KEY = "sb_publishable_J0Skwu98R2z0NdRE_xSBw_fZ06jP1B";
   let currentMode = 'in';
+  let savedFriendCode = '';
 
   function setTab(m) {
     currentMode = m;
@@ -94,15 +119,32 @@
     document.getElementById('tabUp').classList.toggle('active', m === 'up');
     document.getElementById('nameWrap').style.display = m === 'up' ? 'block' : 'none';
     document.getElementById('signupSourceWrap').style.display = m === 'up' ? 'block' : 'none';
-    if (m !== 'up') document.getElementById('friendRefBox').style.display = 'none';
-    else toggleFriendCodeBox();
     document.getElementById('btnLabel').innerText = m === 'in' ? 'دخول إلى المتجر 🚀' : 'إنشاء محفظة جديدة ✨';
     document.getElementById('alertBox').style.display = 'none';
   }
 
-  function toggleFriendCodeBox() {
-    const val = document.getElementById('refSourceSelect').value;
-    document.getElementById('friendRefBox').style.display = (val === 'Friend') ? 'block' : 'none';
+  function openRefModal() {
+    document.getElementById('refModal').classList.add('show');
+  }
+
+  function closeRefModal() {
+    document.getElementById('refModal').classList.remove('show');
+  }
+
+  function confirmRefCode() {
+    const code = document.getElementById('modalRefInput').value.trim().toUpperCase();
+    if (!code) { closeRefModal(); return; }
+    savedFriendCode = code;
+    document.getElementById('refTriggerBtn').innerHTML = `✅ تم حفظ كود الإحالة: <span style="color:#fff">${code}</span>`;
+    if (currentMode !== 'up') setTab('up');
+    document.getElementById('refSourceSelect').value = 'Friend';
+    closeRefModal();
+  }
+
+  function loginWithGoogle() {
+    if (savedFriendCode) localStorage.setItem('pending_ref_code', savedFriendCode);
+    const redirectUrl = encodeURIComponent("https://github.io");
+    window.location.href = `${SB_URL}/auth/v1/authorize?provider=google&redirect_to=${redirectUrl}`;
   }
 
   function showAlert(msg, type) {
@@ -163,7 +205,6 @@
       if (user && user.id) {
         const newUid = generateVcUid();
         const src = document.getElementById('refSourceSelect').value;
-        const fCode = src === 'Friend' ? document.getElementById('regFriendCode').value.trim().toUpperCase() : null;
 
         if (currentMode === 'up') {
           await fetch(SB_URL + '/rest/v1/profiles', {
@@ -181,8 +222,8 @@
               balance: 0,
               user_code: newUid,
               referral_code: newUid,
-              referral_source: src,
-              referred_by: fCode || null
+              referral_source: savedFriendCode ? 'Friend' : src,
+              referred_by: savedFriendCode || null
             })
           });
         }
