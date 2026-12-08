@@ -1132,5 +1132,107 @@ document.addEventListener('input', function(e) {
     });
   });
 </script>
+<style>
+  /* 1. حركة دخول وخروج ناعمة للصفحات بدون وميض أبيض أو لاغ */
+  body {
+    animation: vcPageEnter 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+  body.vc-leaving {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    pointer-events: none;
+  }
+  @keyframes vcPageEnter {
+    from { opacity: 0.35; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 2. شريط تقدم علوي نيون عند الانتقال */
+  #vcTopBar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4, #fbbf24);
+    z-index: 99999999;
+    transition: width 0.25s ease;
+    box-shadow: 0 0 10px #06b6d4;
+  }
+
+  /* 3. تسريع الرسوميات عبر كرت الشاشة (GPU 60fps) واستجابة لمس نابضة */
+  .service-card, .action-btn, .pill-btn, .sw-btn, .btn-glow, .acc-card {
+    will-change: transform, opacity;
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease !important;
+  }
+  .service-card:active, .action-btn:active, .pill-btn:active, .btn-glow:active {
+    transform: scale(0.95) !important;
+  }
+
+  /* 4. ظهور متدرج ناعم لبطاقات الأقسام */
+  @keyframes vcCardReveal {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .service-card, .acc-card {
+    animation: vcCardReveal 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .service-card:nth-child(1), .acc-card:nth-child(1) { animation-delay: 0.04s; }
+  .service-card:nth-child(2), .acc-card:nth-child(2) { animation-delay: 0.08s; }
+  .service-card:nth-child(3), .acc-card:nth-child(3) { animation-delay: 0.12s; }
+  .service-card:nth-child(4), .acc-card:nth-child(4) { animation-delay: 0.16s; }
+  .service-card:nth-child(5), .acc-card:nth-child(5) { animation-delay: 0.20s; }
+
+  /* 5. توهج نيون هادئ لبطاقة الرصيد */
+  @keyframes vcSoftPulse {
+    0%, 100% { box-shadow: 0 4px 18px rgba(6, 182, 212, 0.18); }
+    50% { box-shadow: 0 4px 26px rgba(124, 58, 237, 0.35); }
+  }
+  .wallet-pill, .balance-box {
+    animation: vcSoftPulse 3.5s ease-in-out infinite;
+  }
+</style>
+
+<div id="vcTopBar"></div>
+
+<script>
+  (function() {
+    const prefetched = new Set();
+    function prefetchUrl(url) {
+      if (!url || prefetched.has(url) || !url.endsWith('.html')) return;
+      prefetched.add(url);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url;
+      document.head.appendChild(link);
+    }
+
+    // تحميل مسبق فوري عند لمس أي زر أو رابط
+    document.addEventListener('touchstart', (e) => {
+      const target = e.target.closest('a, [onclick*="location.href"]');
+      if (!target) return;
+      const href = target.getAttribute('href') || (target.getAttribute('onclick') || '').match(/['"]([^'"]+\.html)['"]/)?.[1];
+      if (href) prefetchUrl(href);
+    }, { passive: true });
+
+    // دالة تنقل ناعمة وسريعة بدون لاغ
+    window.smoothGo = function(url) {
+      const bar = document.getElementById('vcTopBar');
+      if (bar) bar.style.width = '85%';
+      document.body.classList.add('vc-leaving');
+      setTimeout(() => { window.location.href = url; }, 160);
+    };
+
+    // ربط الروابط الداخلية تلقائياً بالتنقل الناعم
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href$=".html"]');
+      if (a && !a.target) {
+        e.preventDefault();
+        window.smoothGo(a.getAttribute('href'));
+      }
+    });
+  })();
+</script>
 
 </body>
