@@ -1220,6 +1220,52 @@ document.addEventListener('input', function(e) {
     });
   })();
 </script>
+<style>
+  /* 1. لمعة ضوئية زجاجية تمر بنعومة فوق الأزرار الرئيسية وبطاقة الرصيد */
+  .action-btn, .btn-glow, .wallet-pill {
+    position: relative;
+    overflow: hidden;
+  }
+  .action-btn::after, .btn-glow::after, .wallet-pill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+    transform: skewX(-22deg);
+    animation: vcGlassShine 4.5s infinite ease-in-out;
+    pointer-events: none;
+  }
+  @keyframes vcGlassShine {
+    0%, 65% { left: -120%; }
+    100% { left: 160%; }
+  }
+
+  /* 2. حركة فتح النوافذ المنبثقة بمرونة تطبيقات iOS */
+  .modal-overlay.show .modal-box, .modal.show .modal-box {
+    animation: vcSpringPop 0.34s cubic-bezier(0.175, 0.885, 0.32, 1.2) forwards !important;
+  }
+  @keyframes vcSpringPop {
+    0% { opacity: 0; transform: scale(0.88) translateY(16px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* 3. نبض هادئ لشارات الخدمات التلقائية والفورية */
+  .card-badge {
+    animation: vcBadgeGlow 2.8s infinite alternate ease-in-out;
+  }
+  @keyframes vcBadgeGlow {
+    from { box-shadow: 0 2px 8px rgba(6, 182, 212, 0.25); }
+    to   { box-shadow: 0 2px 14px rgba(124, 58, 237, 0.55); }
+  }
+
+  /* 4. نعومة التمرير في كامل الصفحة */
+  html {
+    scroll-behavior: smooth;
+  }
+</style>
 
 
 </body>
