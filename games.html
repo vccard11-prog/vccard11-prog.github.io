@@ -820,6 +820,125 @@ window.addEventListener('DOMContentLoaded', () => {
 <script>
   document.querySelectorAll('.bottom-nav, .nav-bottom, .old-navbar, .footer-nav, nav:not(#vcUniversalDock):not(.apple-dock)').forEach(el => el.remove());
 </script>
+<style>
+  body { padding-bottom: 92px !important; }
+  .vc-pro-dock-wrap {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 460px;
+    z-index: 99998;
+    pointer-events: none;
+  }
+  .vc-pro-dock {
+    pointer-events: auto;
+    background: rgba(15, 20, 34, 0.82);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 26px;
+    padding: 7px 6px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    box-shadow: 0 15px 38px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .vc-dock-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border-radius: 18px;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.63rem;
+    font-weight: 800;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, background 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .vc-dock-item:active { transform: scale(0.84); }
+  .vc-dock-item.active {
+    color: #fff;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(6, 182, 212, 0.28));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .vc-dock-item.active svg {
+    stroke: #06b6d4;
+    filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.75));
+    transform: translateY(-1px) scale(1.08);
+  }
+  .vc-dock-item svg {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), stroke 0.2s ease;
+  }
+</style>
+
+<div class="vc-pro-dock-wrap">
+  <nav class="vc-pro-dock" id="vcMasterDock" aria-label="التنقل الرئيسي">
+    <a href="store.html" class="vc-dock-item" data-page="store.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>المتجر</span>
+    </a>
+
+    <a href="games.html" class="vc-dock-item" data-page="games.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+      <span>الألعاب</span>
+    </a>
+
+    <a href="accounts.html" class="vc-dock-item" data-page="accounts.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>السوق</span>
+    </a>
+
+    <a href="deposit.html" class="vc-dock-item" data-page="deposit.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>الرصيد</span>
+    </a>
+
+    <button type="button" class="vc-dock-item" id="dockAccountBtn" data-page="login.html" onclick="handleDockAccount()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span id="dockAccountLabel">حسابي</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  (function() {
+    const current = location.pathname.split('/').pop() || 'store.html';
+    document.querySelectorAll('#vcMasterDock .vc-dock-item').forEach(el => {
+      if (el.dataset.page === current) el.classList.add('active');
+    });
+
+    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
+    if (u && u.name) {
+      document.getElementById('dockAccountLabel').innerText = u.name.split(' ')[0];
+    }
+  })();
+
+  function handleDockAccount() {
+    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
+    if (!u) {
+      location.href = 'login.html';
+      return;
+    }
+    if (typeof openKycModal === 'function') {
+      openKycModal();
+    } else if (typeof toggleDrawer === 'function') {
+      toggleDrawer();
+    } else {
+      location.href = 'orders.html';
+    }
+  }
+</script>
 
 
 </body>
