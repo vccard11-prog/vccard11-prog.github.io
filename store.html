@@ -1764,6 +1764,84 @@ document.addEventListener('input', function(e) {
     }
   }
 </script>
+<style>
+  /* 1. سلاسة التمرير الفيزيائية المطابقة لهواتف آبل */
+  html, body {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: bounce;
+    scroll-behavior: smooth;
+    background-color: #090d16;
+  }
+
+  /* 2. حركة الانتقال السينمائية الأصلية بين الصفحات */
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    animation: 0.24s cubic-bezier(0.4, 0, 0.2, 1) both vcPageOut;
+  }
+  ::view-transition-new(root) {
+    animation: 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both vcPageIn;
+  }
+  @keyframes vcPageOut {
+    from { opacity: 1; transform: scale(1); }
+    to   { opacity: 0; transform: scale(0.97); }
+  }
+  @keyframes vcPageIn {
+    from { opacity: 0; transform: scale(1.02); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* 3. استجابة لمس نابضة 60fps لجميع الأزرار والبطاقات */
+  button, a, .service-card, .acc-card, .pkg-item {
+    will-change: transform;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active, a:active, .service-card:active, .acc-card:active {
+    transform: scale(0.94) !important;
+  }
+
+  /* 4. شريط تقدم علوي نيون فائق السرعة */
+  #vcGlideBar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4, #fbbf24);
+    z-index: 99999999;
+    box-shadow: 0 0 12px #06b6d4;
+    transition: width 0.3s ease;
+    pointer-events: none;
+  }
+</style>
+
+<div id="vcGlideBar"></div>
+
+<script>
+  (function() {
+    const warmed = new Set();
+    // تحميل مسبق فوري في الخلفية عند لمس أي زر أو رابط قبل اكتمال الضغطة
+    document.addEventListener('touchstart', function(e) {
+      const target = e.target.closest('a, [onclick]');
+      if (!target) return;
+      const href = target.getAttribute('href') || (target.getAttribute('onclick') || '').match(/['"]([^'"]+\.html)['"]/)?.[1];
+      if (href && !warmed.has(href) && href.includes('.html')) {
+        warmed.add(href);
+        const l = document.createElement('link');
+        l.rel = 'prefetch';
+        l.href = href;
+        document.head.appendChild(l);
+      }
+    }, { passive: true });
+
+    window.addEventListener('beforeunload', function() {
+      const b = document.getElementById('vcGlideBar');
+      if (b) b.style.width = '90%';
+    });
+  })();
+</script>
 
 
 </body>
