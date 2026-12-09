@@ -160,6 +160,7 @@ body:has(.ai-box.open) .ai-fab{display:none!important}
 <a href="javascript:void(0)" onclick="toggleDrawer();openLegalModal('refund')">🔄 سياسة الاسترجاع</a>
 <a href="javascript:void(0)" onclick="toggleDrawer();document.getElementById('aboutModal').classList.add('show')">🏢 من نحن (VC Store 1)</a>
 <a href="javascript:void(0)" onclick="toggleDrawer();openKycModal()">🛡️ توثيق الهوية والكود الخاص</a>
+<a href="javascript:void(0)" onclick="toggleDrawer();openWheelModal()">🎡 عجلة الحظ اليومية (اربح رصيداً)</a>
 
     </div>
   </div>
@@ -1650,6 +1651,118 @@ document.addEventListener('input', function(e) {
       setTimeout(() => intro.remove(), 600);
     }
   }, 1650);
+</script>
+<style>
+  .wheel-stage { position: relative; width: 250px; height: 250px; margin: 14px auto; }
+  .wheel-pointer { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 24px solid #fbbf24; z-index: 10; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.7)); }
+  #vcWheelDisc { width: 100%; height: 100%; border-radius: 50%; border: 5px solid #06b6d4; box-shadow: 0 0 28px rgba(6,182,212,0.45); background: conic-gradient(#7c3aed 0deg 60deg, #0ea5e9 60deg 120deg, #10b981 120deg 180deg, #f59e0b 180deg 240deg, #ec4899 240deg 300deg, #6366f1 300deg 360deg); transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.2, 1); position: relative; overflow: hidden; }
+  .w-label { position: absolute; top: 50%; left: 50%; transform-origin: 0 0; font-size: 0.72rem; font-weight: 900; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.8); width: 105px; text-align: right; padding-right: 14px; }
+  .wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: #0b0e14; border: 3px solid #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; z-index: 5; box-shadow: 0 0 15px rgba(0,0,0,0.8); }
+</style>
+
+<div class="modal-overlay" id="wheelModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box" style="max-width:380px;text-align:center">
+    <button class="close-modal" onclick="document.getElementById('wheelModal').classList.remove('show')">✕</button>
+    <h3 style="font-size:1.15rem;font-weight:900;color:#fff;margin-bottom:4px">🎡 عجلة الحظ اليومية</h3>
+    <p style="font-size:0.76rem;color:#94a3b8">جرب حظك كل 24 ساعة واربح رصيداً فورياً في محفظتك!</p>
+
+    <div class="wheel-stage">
+      <div class="wheel-pointer"></div>
+      <div id="vcWheelDisc">
+        <div class="w-label" style="transform:rotate(-60deg) translateY(-50%)">$0.05</div>
+        <div class="w-label" style="transform:rotate(0deg) translateY(-50%)">حظ أوفر</div>
+        <div class="w-label" style="transform:rotate(60deg) translateY(-50%)">$0.10</div>
+        <div class="w-label" style="transform:rotate(120deg) translateY(-50%)">$0.02</div>
+        <div class="w-label" style="transform:rotate(180deg) translateY(-50%)">$0.25 💎</div>
+        <div class="w-label" style="transform:rotate(240deg) translateY(-50%)">$0.05</div>
+      </div>
+      <div class="wheel-center">⚡</div>
+    </div>
+
+    <button id="spinWheelBtn" onclick="spinDailyWheel()" style="width:100%;padding:13px;border-radius:14px;border:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-weight:900;font-size:0.95rem;cursor:pointer;box-shadow:0 6px 20px rgba(245,158,11,0.35)">أدِر العجلة الآن 🎲</button>
+  </div>
+</div>
+
+<script>
+  let wheelRotation = 0;
+
+  function openWheelModal() {
+    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
+    if (!u) {
+      showVcAlert('تسجيل الدخول مطلوب', 'عجلة الحظ مخصصة لأصحاب الحسابات فقط! سجّل دخولك الآن.', '🔒', () => location.href = 'login.html');
+      return;
+    }
+    document.getElementById('wheelModal').classList.add('show');
+  }
+
+  async function spinDailyWheel() {
+    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
+    const btn = document.getElementById('spinWheelBtn');
+    if (!u) return;
+
+    btn.disabled = true;
+    btn.innerText = 'جاري التحقق من المحاولة... ⏳';
+
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + u.id, {
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+      });
+      const me = (await res.json())[0];
+      if (!me) throw new Error('User not found');
+
+      if (me.last_wheel_spin) {
+        const diffHours = (Date.now() - new Date(me.last_wheel_spin).getTime()) / (1000 * 60 * 60);
+        if (diffHours < 24) {
+          const left = Math.ceil(24 - diffHours);
+          showVcAlert('انتهت محاولتك اليومية ⏳', `لقد استخدمت لفتك المجانية اليوم. عد بعد ${left} ساعة للمحاولة مجدداً!`, '🎡');
+          btn.disabled = false; btn.innerText = 'أدِر العجلة الآن 🎲';
+          return;
+        }
+      }
+
+      const prizes = [
+        { label: '$0.05', val: 0.05, deg: 330 },
+        { label: 'حظ أوفر غداً', val: 0, deg: 270 },
+        { label: '$0.10', val: 0.10, deg: 210 },
+        { label: '$0.02', val: 0.02, deg: 150 },
+        { label: '$0.25 الجائزة الكبرى 💎', val: 0.25, deg: 90 },
+        { label: '$0.05', val: 0.05, deg: 30 }
+      ];
+
+      const weights =;
+      const won = prizes[weights[Math.floor(Math.random() * weights.length)]];
+
+      wheelRotation += 1800 + won.deg;
+      document.getElementById('vcWheelDisc').style.transform = `rotate(${wheelRotation}deg)`;
+      btn.innerText = 'العجلة تدور... 🎰';
+
+      const newBal = parseFloat(((parseFloat(me.balance) || 0) + won.val).toFixed(2));
+      await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + u.id, {
+        method: 'PATCH',
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ balance: newBal, last_wheel_spin: new Date().toISOString() })
+      });
+
+      setTimeout(() => {
+        const balEl = document.getElementById('headerBalance');
+        if (balEl && won.val > 0) {
+          balEl.dataset.usd = newBal;
+          balEl.innerText = typeof formatPrice === 'function' ? formatPrice(newBal) : '$' + newBal.toFixed(2);
+        }
+        document.getElementById('wheelModal').classList.remove('show');
+        if (won.val > 0) {
+          showVcAlert('مبروك الفوز! 🎉', `ربحت ${won.label} وتمت إضافتها إلى محفظتك فوراً!`, '💰');
+        } else {
+          showVcAlert('حظ أوفر! 🍀', 'لم تربح هذه المرة، جرب حظك مجدداً غداً!', '🎡');
+        }
+        btn.disabled = false; btn.innerText = 'أدِر العجلة الآن 🎲';
+      }, 4300);
+
+    } catch (e) {
+      showVcAlert('خطأ', 'تعذر الاتصال بالسيرفر، حاول مجدداً.', '⚠️');
+      btn.disabled = false; btn.innerText = 'أدِر العجلة الآن 🎲';
+    }
+  }
 </script>
 
 
