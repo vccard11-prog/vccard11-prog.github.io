@@ -1887,5 +1887,16 @@ document.addEventListener('input', function(e) {
   })();
 </script>
 
+<style>
+  #vcPreloader, .smooth-spinner, .spinner, .loader, .loading-circle, [id*="preloader"], [class*="spinner"] {
+    display: none !important;
+    opacity: 0 !important;
+    animation: none !important;
+    pointer-events: none !important;
+  }
+</style>
+<script>
+  document.querySelectorAll('#vcPreloader, .smooth-spinner, .spinner, .loader').forEach(el => el.remove());
+</script>
 
 </body>
