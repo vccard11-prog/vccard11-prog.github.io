@@ -266,5 +266,97 @@
 
   window.addEventListener('DOMContentLoaded', loadApprovedAccounts);
 </script>
+<style>
+  /* 1. حذف وإخفاء جميع دوائر التحميل القديمة نهائياً لمنع اللاغ */
+  #vcPreloader, .smooth-spinner, .spinner, .loader, .loading-circle, [id*="preloader"], [class*="spinner"] {
+    display: none !important;
+    opacity: 0 !important;
+    animation: none !important;
+    pointer-events: none !important;
+  }
+
+  /* 2. حذف شريط التنقل القديم والإبقاء فقط على شريط آبل الزجاجي الموحد */
+  .bottom-nav, .nav-bottom, .old-navbar, nav:not(#vcUniversalDock):not(.apple-dock) {
+    display: none !important;
+  }
+
+  /* 3. شريط تحميل يوتيوب العلوي السريع (60fps GPU Accelerated) */
+  #ytTopProgress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4, #38bdf8);
+    transform-origin: right center;
+    transform: scaleX(0);
+    z-index: 999999999;
+    box-shadow: 0 0 10px rgba(6, 182, 212, 0.8);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    pointer-events: none;
+  }
+
+  /* 4. تأثير التحميل الهيكلي الخفيف مثل يوتيوب أثناء جلب البيانات */
+  .yt-skel-load .service-card,
+  .yt-skel-load .acc-card,
+  .yt-skel-load .order-card {
+    position: relative !important;
+    overflow: hidden !important;
+    background: #131824 !important;
+    border-color: rgba(255, 255, 255, 0.04) !important;
+  }
+  .yt-skel-load .service-card *,
+  .yt-skel-load .acc-card *,
+  .yt-skel-load .order-card * {
+    opacity: 0 !important;
+  }
+  .yt-skel-load .service-card::after,
+  .yt-skel-load .acc-card::after,
+  .yt-skel-load .order-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+    transform: translateX(100%);
+    animation: ytWave 1s infinite ease-in-out;
+  }
+  @keyframes ytWave {
+    100% { transform: translateX(-100%); }
+  }
+</style>
+
+<div id="ytTopProgress"></div>
+
+<script>
+  (function() {
+    const bar = document.getElementById('ytTopProgress');
+    document.documentElement.classList.add('yt-skel-load');
+
+    // انطلاق شريط يوتيوب فور فتح الصفحة
+    requestAnimationFrame(() => {
+      if (bar) bar.style.transform = 'scaleX(0.72)';
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        if (bar) {
+          bar.style.transform = 'scaleX(1)';
+          setTimeout(() => { bar.style.opacity = '0'; }, 220);
+        }
+        document.documentElement.classList.remove('yt-skel-load');
+      }, 420);
+    });
+
+    // تشغيل شريط يوتيوب فوراً عند لمس أي رابط أو قسم للانتقال
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href$=".html"], [onclick*="location.href"]');
+      if (link && bar) {
+        bar.style.opacity = '1';
+        bar.style.transform = 'scaleX(0.85)';
+      }
+    });
+  })();
+</script>
+
 </body>
 </html>
