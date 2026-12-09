@@ -463,6 +463,17 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   })();
 </script>
+<style>
+  .bottom-nav, .nav-bottom, .old-navbar, .footer-nav, [class*="bottom-bar"], nav:not(#vcUniversalDock):not(.apple-dock) {
+    display: none !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
+<script>
+  document.querySelectorAll('.bottom-nav, .nav-bottom, .old-navbar, .footer-nav, nav:not(#vcUniversalDock):not(.apple-dock)').forEach(el => el.remove());
+</script>
 
 
 </body>
