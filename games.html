@@ -753,6 +753,62 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   })();
 </script>
+<style>
+  /* 1. إخفاء دوائر التحميل التقليدية نهائياً */
+  #vcPreloader, .smooth-spinner, .spinner {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* 2. تأثير اللمعة الهيكلية المطابق لتطبيقات يوتيوب وميتا (Skeleton Shimmer) */
+  .vc-skeleton-active .service-card,
+  .vc-skeleton-active .wallet-pill,
+  .vc-skeleton-active .hero-box {
+    position: relative !important;
+    overflow: hidden !important;
+    color: transparent !important;
+    border-color: rgba(255, 255, 255, 0.05) !important;
+    background: #141926 !important;
+    pointer-events: none !important;
+  }
+
+  .vc-skeleton-active .service-card *,
+  .vc-skeleton-active .wallet-pill *,
+  .vc-skeleton-active .hero-box * {
+    opacity: 0 !important;
+  }
+
+  .vc-skeleton-active .service-card::after,
+  .vc-skeleton-active .wallet-pill::after,
+  .vc-skeleton-active .hero-box::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(100%);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.08) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    animation: metaShimmer 1.15s infinite ease-in-out;
+  }
+
+  @keyframes metaShimmer {
+    100% { transform: translateX(-100%); }
+  }
+</style>
+
+<script>
+  // تفعيل شاشة الهيكل المضيء فور فتح الصفحة وإظهار المحتوى بسلاسة
+  document.documentElement.classList.add('vc-skeleton-active');
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      document.documentElement.classList.remove('vc-skeleton-active');
+    }, 650);
+  });
+</script>
 
 </body>
 </html>
