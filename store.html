@@ -1909,5 +1909,224 @@ document.addEventListener('input', function(e) {
 <script>
   document.querySelectorAll('.bottom-nav, .nav-bottom, .old-navbar, .footer-nav, nav:not(#vcUniversalDock):not(.apple-dock)').forEach(el => el.remove());
 </script>
+<style>
+  /* إعادة تصميم القائمة الجانبية لتطابق التصميم العصري الاحترافي */
+  aside, .drawer, #sideDrawer {
+    background: #0a0e17 !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 18px 16px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow-y: auto !important;
+  }
+
+  /* بطاقة تسجيل الدخول العلوية داخل القائمة */
+  .vc-drawer-auth-card {
+    background: linear-gradient(145deg, #112236, #0d1929);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 20px;
+    padding: 20px 16px;
+    text-align: center;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  }
+  .vc-drawer-auth-card h3 {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .vc-drawer-auth-card p {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .vc-d-btn-login {
+    width: 100%;
+    padding: 11px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #334b49;
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    text-decoration: none;
+    transition: transform 0.2s ease;
+  }
+  .vc-d-btn-google {
+    width: 100%;
+    padding: 11px;
+    border-radius: 14px;
+    border: none;
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.2s ease;
+  }
+  .vc-d-btn-login:active, .vc-d-btn-google:active { transform: scale(0.96); }
+
+  /* روابط القائمة النظيفة */
+  .vc-drawer-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .vc-drawer-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    color: #f8fafc !important;
+    text-decoration: none !important;
+    font-size: 0.92rem;
+    font-weight: 800;
+    background: transparent;
+    transition: background 0.2s ease;
+  }
+  .vc-drawer-menu a:hover { background: rgba(255, 255, 255, 0.06); }
+
+  /* شريط تبديل الوضع الليلي / النهاري */
+  .vc-theme-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    margin-bottom: 18px;
+  }
+  .vc-switch {
+    width: 48px;
+    height: 26px;
+    background: #1e293b;
+    border-radius: 30px;
+    position: relative;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: 0.3s;
+  }
+  .vc-switch-knob {
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    transition: 0.3s;
+  }
+  body.vc-light-mode { filter: invert(0.92) hue-rotate(180deg); }
+  body.vc-light-mode img { filter: invert(1) hue-rotate(180deg); }
+  body.vc-light-mode .vc-switch-knob { right: 23px; }
+
+  /* تذييل القائمة والشعار */
+  .vc-drawer-footer {
+    text-align: center;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .vc-social-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .vc-soc-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+</style>
+
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const drawer = document.querySelector('aside, .drawer, #sideDrawer');
+    if (!drawer) return;
+
+    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
+
+    const authSection = u ? `
+      <div class="vc-drawer-auth-card">
+        <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#06b6d4,#7c3aed);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;color:#fff">${(u.name || 'V')[0].toUpperCase()}</div>
+        <h3>${u.name || 'عميل VC Store'}</h3>
+        <p style="color:#06b6d4;font-weight:800;margin-bottom:12px">${u.email}</p>
+        <button onclick="if(typeof openKycModal==='function'){toggleDrawer();openKycModal();}" class="vc-d-btn-login" style="background:rgba(6,182,212,0.18);border-color:#06b6d4">🪪 كود الحساب والتوثيق</button>
+        <button onclick="if(typeof logoutUser==='function')logoutUser();else{localStorage.removeItem('vc_user');location.reload();}" class="vc-d-btn-login" style="background:rgba(239,68,68,0.15);color:#fca5a5;margin-bottom:0">🚪 تسجيل الخروج</button>
+      </div>
+    ` : `
+      <div class="vc-drawer-auth-card">
+        <h3>تسجيل الدخول</h3>
+        <p>قم بتسجيل الدخول أو إنشاء حساب جديد للمتابعة</p>
+        <a href="login.html" class="vc-d-btn-login"><span>↪️</span> <span>تسجيل الدخول</span></a>
+        <button type="button" onclick="window.location.href='https://supabase.co" class="vc-d-btn-google">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>تسجيل بواسطة جوجل</span>
+        </button>
+      </div>
+    `;
+
+    drawer.innerHTML = `
+      <div>
+        ${authSection}
+        <div class="vc-drawer-menu">
+          <a href="javascript:void(0)" onclick="toggleDrawer();window.scrollTo({top:0,behavior:'smooth'})">
+            <span style="color:#10b981;font-size:1.15rem">🏠</span> <span>الرئيسية</span>
+          </a>
+          <a href="javascript:void(0)" onclick="toggleDrawer();if(typeof openAboutModal==='function')openAboutModal()">
+            <span style="color:#38bdf8;font-size:1.15rem">ℹ️</span> <span>من نحن</span>
+          </a>
+          <a href="javascript:void(0)" onclick="toggleDrawer();if(typeof openWheelModal==='function')openWheelModal()">
+            <span style="color:#fbbf24;font-size:1.15rem">🎡</span> <span>عجلة الحظ اليومية</span>
+          </a>
+          <a href="orders.html">
+            <span style="color:#a78bfa;font-size:1.15rem">🧾</span> <span>سجل الطلبات والإيداع</span>
+          </a>
+        </div>
+
+        <div class="vc-theme-row">
+          <span style="font-size:0.88rem;font-weight:800;color:#fff">الوضع الداكن</span>
+          <div class="vc-switch" onclick="document.body.classList.toggle('vc-light-mode')">
+            <div class="vc-switch-knob">🌙</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vc-drawer-footer">
+        <div class="vc-social-row">
+          <a href="https://wa.me" target="_blank" class="vc-soc-icon" style="background:rgba(16,185,129,0.12);color:#10b981;border-color:rgba(16,185,129,0.3)">💬</a>
+          <a href="https://instagram.com" target="_blank" class="vc-soc-icon" style="background:rgba(236,72,153,0.12);color:#ec4899;border-color:rgba(236,72,153,0.3)">📸</a>
+        </div>
+        <img src="Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg" style="width:54px;height:54px;border-radius:14px;object-fit:cover;margin-bottom:8px;border:1px solid rgba(255,255,255,0.15)" alt="VC Store 1">
+        <div style="font-size:0.72rem;color:#94a3b8;font-weight:800">برمجة وتطوير <span style="color:#fbbf24">VC STORE 1</span> © 2026</div>
+      </div>
+    `;
+  });
+</script>
 
 </body>
