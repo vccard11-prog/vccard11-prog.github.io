@@ -6,31 +6,37 @@
 <title>سوق الحسابات الموثّقة | VC Store 1</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
-  body{background:radial-gradient(circle at top right,#161d31,#090d16 65%);color:#fff;min-height:100vh;padding-bottom:50px}
-  header{background:rgba(18,22,34,0.85);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,0.08);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+  body{background:radial-gradient(circle at top right,#161d31,#090d16 65%);color:#fff;min-height:100vh;padding-bottom:95px}
+  header{background:rgba(15,20,34,0.88);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,0.08);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
   .back-btn{width:36px;height:36px;border-radius:11px;background:#1a2032;border:1px solid rgba(255,255,255,0.08);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:900}
-  .btn-glow{background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;border:none;padding:10px 16px;border-radius:12px;font-weight:900;font-size:0.82rem;cursor:pointer;box-shadow:0 4px 18px rgba(6,182,212,0.3);transition:0.2s}
-  .btn-glow:active{transform:scale(0.97)}
+  .btn-admin{background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;border:none;padding:10px 15px;border-radius:12px;font-weight:900;font-size:0.82rem;cursor:pointer;box-shadow:0 4px 18px rgba(6,182,212,0.35);display:none}
   .hero-banner{max-width:960px;margin:14px auto 0;padding:0 16px}
-  .hero-box{background:linear-gradient(135deg,rgba(124,58,237,0.18),rgba(6,182,212,0.12));border:1px solid rgba(124,58,237,0.35);border-radius:20px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .hero-box{background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(6,182,212,0.12));border:1px solid rgba(6,182,212,0.35);border-radius:20px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
   .filter-bar{max-width:960px;margin:12px auto 0;padding:0 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
   .f-chip{background:#121622;border:1px solid #232a3d;color:#94a3b8;padding:8px 14px;border-radius:12px;font-size:0.78rem;font-weight:800;white-space:nowrap;cursor:pointer;transition:0.2s}
   .f-chip.active{background:linear-gradient(135deg,#06b6d4,#7c3aed);color:#fff;border-color:transparent}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;padding:16px;max-width:960px;margin:auto}
-  .acc-card{background:rgba(18,22,34,0.92);border:1px solid rgba(255,255,255,0.08);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 30px rgba(0,0,0,0.4);transition:0.25s}
-  .acc-card:hover{border-color:rgba(6,182,212,0.5);transform:translateY(-3px)}
-  .img-wrap{position:relative;width:100%;height:185px;background:#090d16}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:16px;padding:16px;max-width:960px;margin:auto}
+  .acc-card{background:rgba(18,22,34,0.94);border:1px solid rgba(255,255,255,0.08);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 30px rgba(0,0,0,0.45);transition:0.25s;position:relative}
+  .acc-card.sold-out{opacity:0.84;border-color:rgba(239,68,68,0.35)}
+  .img-wrap{position:relative;width:100%;height:195px;background:#070a11;cursor:pointer}
   .acc-img{width:100%;height:100%;object-fit:cover}
-  .game-tag{position:absolute;top:10px;right:10px;background:rgba(9,13,22,0.85);backdrop-filter:blur(8px);border:1px solid rgba(6,182,212,0.4);color:#06b6d4;padding:4px 10px;border-radius:20px;font-size:0.72rem;font-weight:900}
-  .price-tag{position:absolute;bottom:10px;left:10px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;padding:4px 12px;border-radius:10px;font-size:0.88rem;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,0.5)}
+  .sold-ribbon{position:absolute;inset:0;background:rgba(9,13,22,0.68);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:5}
+  .sold-badge{background:rgba(239,68,68,0.92);color:#fff;padding:8px 18px;border-radius:14px;font-weight:900;font-size:0.9rem;border:1px solid rgba(255,255,255,0.25);box-shadow:0 8px 20px rgba(239,68,68,0.4)}
+  .game-tag{position:absolute;top:10px;right:10px;background:rgba(9,13,22,0.85);backdrop-filter:blur(8px);border:1px solid rgba(6,182,212,0.4);color:#06b6d4;padding:4px 10px;border-radius:20px;font-size:0.72rem;font-weight:900;z-index:6}
+  .photos-count{position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.75);color:#fff;padding:4px 9px;border-radius:12px;font-size:0.7rem;font-weight:800;z-index:6}
+  .price-tag{position:absolute;bottom:10px;left:10px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;padding:4px 12px;border-radius:10px;font-size:0.9rem;font-weight:900;z-index:6}
   .acc-body{padding:15px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
-  .buy-btn{width:100%;padding:12px;border-radius:13px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;font-size:0.86rem;cursor:pointer;margin-top:12px;box-shadow:0 4px 15px rgba(16,185,129,0.25)}
-  .modal{position:fixed;inset:0;background:rgba(5,8,15,0.85);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px;z-index:200}
+  .buy-btn{width:100%;padding:12px;border-radius:13px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;font-size:0.88rem;cursor:pointer;margin-top:12px;box-shadow:0 4px 15px rgba(16,185,129,0.25)}
+  .buy-btn.disabled{background:#1e2538;color:#64748b;box-shadow:none;cursor:not-allowed}
+  .admin-bar{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,0.1)}
+  .adm-mini{flex:1;padding:7px;border-radius:9px;border:none;font-size:0.72rem;font-weight:800;cursor:pointer;color:#fff}
+  .modal{position:fixed;inset:0;background:rgba(5,8,15,0.88);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:16px;z-index:300}
   .modal.show{display:flex;animation:pop 0.25s ease}
   @keyframes pop{from{opacity:0;transform:scale(0.94)}to{opacity:1;transform:scale(1)}}
-  .modal-box{background:#121622;border:1px solid rgba(255,255,255,0.1);border-radius:22px;padding:22px;width:100%;max-width:410px;box-shadow:0 20px 50px rgba(0,0,0,0.7)}
-  input,select,textarea{width:100%;padding:11px 13px;margin:6px 0 12px;border-radius:12px;border:1px solid #262f45;background:#0b0e14;color:#fff;font-size:0.85rem;outline:none}
-  input:focus,select:focus,textarea:focus{border-color:#06b6d4}
+  .modal-box{background:#121622;border:1px solid rgba(255,255,255,0.12);border-radius:22px;padding:20px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,0.8);max-height:92vh;overflow-y:auto}
+  input,select,textarea{width:100%;padding:11px 13px;margin:5px 0 11px;border-radius:12px;border:1px solid #262f45;background:#0b0e14;color:#fff;font-size:0.85rem;outline:none}
+  .cred-row{background:#0b0e14;border:1px solid #262f45;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .copy-pill{background:rgba(6,182,212,0.18);color:#06b6d4;border:1px solid rgba(6,182,212,0.4);padding:5px 10px;border-radius:8px;font-size:0.75rem;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
@@ -40,123 +46,189 @@
     <a href="store.html" class="back-btn">❮</a>
     <div>
       <h2 style="font-size:1.02rem;font-weight:900">سوق الحسابات الموثّقة</h2>
-      <span style="font-size:0.7rem;color:#06b6d4;font-weight:700">VC Store 1 Marketplace</span>
+      <span style="font-size:0.7rem;color:#06b6d4;font-weight:700">تسليم فوري تلقائي ⚡</span>
     </div>
   </div>
-  <button class="btn-glow" onclick="openSellModal()">➕ اعرض حسابك</button>
+  <button id="adminAddBtn" class="btn-admin" onclick="document.getElementById('adminModal').classList.add('show')">➕ إضافة حساب</button>
 </header>
 
 <div class="hero-banner">
   <div class="hero-box">
     <div>
-      <div style="font-size:0.92rem;font-weight:900;color:#fff">🛡️ بيع وشراء الحسابات بضمان المنصة</div>
-      <div style="font-size:0.74rem;color:#cbd5e1;margin-top:3px">جميع الحسابات تخضع للمراجعة اليدوية قبل النشر لضمان الأمان</div>
+      <div style="font-size:0.92rem;font-weight:900;color:#fff">⚡ استلم إيميل وباسورد الحساب فور الدفع</div>
+      <div style="font-size:0.74rem;color:#cbd5e1;margin-top:3px">حسابات رسمية مضمونة 100% من إدارة VC Store 1</div>
     </div>
-    <span style="font-size:1.8rem">🎮</span>
+    <span style="font-size:1.8rem">🔐</span>
   </div>
 </div>
 
 <div class="filter-bar">
   <button class="f-chip active" onclick="filterAcc('ALL', this)">الكل ✨</button>
-  <button class="f-chip" onclick="filterAcc('PUBG Mobile', this)">ببجي موبايل</button>
-  <button class="f-chip" onclick="filterAcc('Free Fire', this)">فري فاير</button>
-  <button class="f-chip" onclick="filterAcc('TikTok / Social', this)">تيك توك وتواصل</button>
+  <button class="f-chip" onclick="filterAcc('Free Fire', this)">فري فاير 🔥</button>
+  <button class="f-chip" onclick="filterAcc('PUBG Mobile', this)">ببجي موبايل 🎯</button>
+  <button class="f-chip" onclick="filterAcc('TikTok / Social', this)">تيك توك وتواصل 📱</button>
 </div>
 
 <div class="grid" id="accountsGrid">
-  <div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:45px">جاري تحميل الحسابات الموثّقة... ⏳</div>
+  <div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:45px">جاري تحميل الحسابات... ⏳</div>
 </div>
-
-<div class="modal" id="sellModal" onclick="if(event.target===this)this.classList.remove('show')">
+<div class="modal" id="adminModal" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <h3 style="font-size:1.02rem;font-weight:900">📤 عرض حساب للبيع</h3>
-      <button onclick="document.getElementById('sellModal').classList.remove('show')" style="background:#1e2538;border:none;color:#94a3b8;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="font-size:1.02rem;font-weight:900">🛡️ إضافة حساب للتسليم الفوري</h3>
+      <button onclick="document.getElementById('adminModal').classList.remove('show')" style="background:#1e2538;border:none;color:#94a3b8;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button>
     </div>
 
-    <label style="font-size:0.75rem;color:#94a3b8;font-weight:800">اللعبة أو المنصة:</label>
+    <label style="font-size:0.75rem;color:#94a3b8;font-weight:800">القسم / اللعبة:</label>
     <select id="accGame">
-      <option value="PUBG Mobile">ببجي موبايل (PUBG Mobile)</option>
       <option value="Free Fire">فري فاير (Free Fire)</option>
+      <option value="PUBG Mobile">ببجي موبايل (PUBG Mobile)</option>
       <option value="TikTok / Social">حساب تيك توك / تواصل</option>
-      <option value="أخرى">لعبة أو حساب آخر</option>
+      <option value="أخرى">قسم آخر</option>
     </select>
 
     <label style="font-size:0.75rem;color:#94a3b8;font-weight:800">عنوان الحساب:</label>
-    <input type="text" id="accTitle" placeholder="مثال: حساب ببجي لفل 75 مع أسلحة مطورة">
+    <input type="text" id="accTitle" placeholder="مثال: حساب فري فاير لفل 71 مع أسلحة مطورة">
 
     <label style="font-size:0.75rem;color:#94a3b8;font-weight:800">مواصفات الحساب وطريقة الربط:</label>
-    <textarea id="accDesc" rows="2" placeholder="اكتب أبرز السكنات أو التفاصيل..."></textarea>
+    <textarea id="accDesc" rows="2" placeholder="مربوط جوجل / فيسبوك - سكنات نادرة..."></textarea>
 
-    <label style="font-size:0.75rem;color:#94a3b8;font-weight:800">السعر المطلوب بالدولار ($):</label>
+    <label style="font-size:0.75rem;color:#94a3b8;font-weight:800">السعر بالدولار ($):</label>
     <input type="number" id="accPrice" placeholder="مثال: 15">
 
-    <label style="font-size:0.75rem;color:#94a3b8;font-weight:800">صورة الحساب (لقطة شاشة واضحة):</label>
-    <input type="file" id="accImgFile" accept="image/*">
+    <div style="background:rgba(6,182,212,0.08);border:1px dashed #06b6d4;padding:10px;border-radius:14px;margin:6px 0 12px">
+      <div style="font-size:0.76rem;color:#06b6d4;font-weight:900;margin-bottom:6px">🔐 بيانات الدخول الفوري (تظهر للمشتري فقط بعد الدفع):</div>
+      <input type="text" id="accEmail" placeholder="إيميل أو يوزر الحساب" style="margin-bottom:8px">
+      <input type="text" id="accPass" placeholder="كلمة مرور الحساب (الباسورد)" style="margin-bottom:0">
+    </div>
 
-    <button id="sendAccBtn" onclick="submitAccountForReview()" class="btn-glow" style="width:100%;padding:13px;font-size:0.9rem">إرسال للإدارة للمراجعة ✅</button>
+    <label style="font-size:0.75rem;color:#94a3b8;font-weight:800">صور الحساب (اختر حتى 4 صور معاً):</label>
+    <input type="file" id="accImgFiles" accept="image/*" multiple>
+
+    <button id="publishAccBtn" onclick="publishNewAccount()" style="width:100%;padding:13px;border-radius:13px;border:none;background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;font-weight:900;font-size:0.92rem;cursor:pointer">نشر الحساب في المتجر فوراً 🚀</button>
   </div>
 </div>
 
-<div class="modal" id="vcProAlert" onclick="if(event.target===this)this.classList.remove('show')">
-  <div class="modal-box" style="text-align:center;max-width:350px;border:1px solid rgba(6,182,212,0.4)">
-    <div id="pAlertIcon" style="font-size:2.5rem;margin-bottom:8px">✅</div>
-    <h3 id="pAlertTitle" style="font-size:1.05rem;font-weight:900;color:#fff;margin-bottom:6px"></h3>
-    <p id="pAlertMsg" style="font-size:0.82rem;color:#94a3b8;line-height:1.6;margin-bottom:16px"></p>
-    <button onclick="document.getElementById('vcProAlert').classList.remove('show')" class="btn-glow" style="width:100%;padding:11px">حسناً</button>
+<div class="modal" id="deliveryModal">
+  <div class="modal-box" style="border:1px solid #10b981">
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-size:2.6rem">🎉</div>
+      <h3 style="font-size:1.1rem;font-weight:900;color:#10b981">تم الشراء والتسليم بنجاح!</h3>
+      <p style="font-size:0.78rem;color:#94a3b8;margin-top:4px">احتفظ ببيانات الحساب أدناه، كما تم حفظها في سجل طلباتك</p>
+    </div>
+
+    <div class="cred-row">
+      <div>
+        <div style="font-size:0.7rem;color:#94a3b8">البريد / اسم المستخدم:</div>
+        <div id="delivEmail" style="font-size:0.9rem;font-weight:900;color:#fff;font-family:monospace"></div>
+      </div>
+      <button class="copy-pill" onclick="copyText('delivEmail')">نسخ 📋</button>
+    </div>
+
+    <div class="cred-row">
+      <div>
+        <div style="font-size:0.7rem;color:#94a3b8">كلمة المرور (الباسورد):</div>
+        <div id="delivPass" style="font-size:0.9rem;font-weight:900;color:#fbbf24;font-family:monospace"></div>
+      </div>
+      <button class="copy-pill" onclick="copyText('delivPass')">نسخ 📋</button>
+    </div>
+
+    <button onclick="document.getElementById('deliveryModal').classList.remove('show')" style="width:100%;padding:12px;margin-top:8px;border-radius:12px;border:none;background:#10b981;color:#fff;font-weight:900;cursor:pointer">تم الاستلام ✅</button>
+  </div>
+</div>
+
+<div class="modal" id="galleryModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box" style="max-width:460px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 id="galTitle" style="font-size:0.95rem;font-weight:900">صور الحساب</h3>
+      <button onclick="document.getElementById('galleryModal').classList.remove('show')" style="background:#1e2538;border:none;color:#94a3b8;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button>
+    </div>
+    <div id="galImages" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
 </div>
 <script>
- <script>
-  const PROJECT_ID = "qfumtnofsfygdxfxdyq";
-  const SB_URL = "https://" + PROJECT_ID + ".supabase.co";
-  const SB_KEY = "sb_publishable_J0Skwu98R2z0NdRE_xSBw_fZ06jP1B";
+  const ADMIN_EMAIL = "vccard11@gmail.com";
+  let SB_URL = "";
+  let SB_KEY = "";
   let allAccounts = [];
 
-  function showProAlert(icon, title, msg) {
-    document.getElementById('pAlertIcon').innerText = icon;
-    document.getElementById('pAlertTitle').innerText = title;
-    document.getElementById('pAlertMsg').innerText = msg;
-    document.getElementById('vcProAlert').classList.add('show');
+  async function initConfig() {
+    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
+    if (u && (u.email || '').toLowerCase() === ADMIN_EMAIL) {
+      document.getElementById('adminAddBtn').style.display = 'block';
+    }
+    try {
+      const html = await (await fetch('store.html')).text();
+      SB_URL = (html.match(/https:\/\/[a-z0-9]+\.supabase\.co/i) || [])[0] || "";
+      SB_KEY = (html.match(/sb_publishable_[A-Za-z0-9_-]+/) || [])[0] || "";
+    } catch (e) {}
+    loadAccounts();
   }
 
-  async function loadApprovedAccounts() {
+  function isAdminUser() {
+    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
+    return u && (u.email || '').toLowerCase() === ADMIN_EMAIL;
+  }
+
+  async function loadAccounts() {
     const grid = document.getElementById('accountsGrid');
     try {
-      const res = await fetch(SB_URL + '/rest/v1/game_accounts?status=eq.approved&order=created_at.desc', {
+      const res = await fetch(`${SB_URL}/rest/v1/game_accounts?status=in.(approved,sold)&order=created_at.desc`, {
         headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
       });
-      if (!res.ok) throw new Error('Fetch failed');
-      const rows = await res.json();
-      allAccounts = Array.isArray(rows) ? rows : [];
+      const data = await res.json();
+      allAccounts = Array.isArray(data) ? data : [];
       renderAccounts(allAccounts);
     } catch (e) {
-      grid.innerHTML = `<div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:40px">لا توجد حسابات معروضة حالياً.<br><br><button class="btn-glow" onclick="openSellModal()">اعرض حسابك الأول الآن ➕</button></div>`;
+      grid.innerHTML = `<div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:40px">لا توجد حسابات معروضة حالياً.</div>`;
     }
   }
 
   function renderAccounts(list) {
     const grid = document.getElementById('accountsGrid');
+    const admin = isAdminUser();
     if (list.length === 0) {
-      grid.innerHTML = `<div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:45px">لا توجد حسابات معروضة حالياً.<br><br><button class="btn-glow" onclick="openSellModal()">➕ اعرض حسابك للبيع</button></div>`;
+      grid.innerHTML = `<div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:45px">لا توجد حسابات معروضة في هذا القسم حالياً.</div>`;
       return;
     }
-    grid.innerHTML = list.map(a => `
-      <div class="acc-card">
-        <div class="img-wrap">
-          <img src="${a.image_url || ''}" class="acc-img" alt="صورة الحساب">
-          <span class="game-tag">${a.game_name}</span>
-          <span class="price-tag">$${parseFloat(a.price).toFixed(2)}</span>
-        </div>
-        <div class="acc-body">
-          <div>
-            <h4 style="font-size:0.98rem;font-weight:900;color:#fff;margin-bottom:6px">${a.title}</h4>
-            <p style="font-size:0.78rem;color:#94a3b8;line-height:1.5">${a.description || 'حساب موثّق وجاهز للتسليم الفوري'}</p>
+
+    grid.innerHTML = list.map(a => {
+      const isSold = a.status === 'sold';
+      const extra = Array.isArray(a.extra_images) ? a.extra_images : [];
+      const totalImgs = (a.image_url ? 1 : 0) + extra.length;
+
+      return `
+        <div class="acc-card ${isSold ? 'sold-out' : ''}">
+          <div class="img-wrap" onclick="openGallery('${a.id}')">
+            <img src="${a.image_url || ''}" class="acc-img" alt="صورة الحساب">
+            <span class="game-tag">${a.game_name}</span>
+            ${totalImgs > 1 ? `<span class="photos-count">📸 ${totalImgs} صور (اضغط للعرض)</span>` : ''}
+            <span class="price-tag">$${parseFloat(a.price).toFixed(2)}</span>
+            ${isSold ? `<div class="sold-ribbon"><span class="sold-badge">غير متوفر (مباع) 🔒</span></div>` : ''}
           </div>
-          <button class="buy-btn" onclick="buyAccount('${a.id}', '${a.title.replace(/'/g,"")}', ${a.price})">شراء الحساب عبر المحفظة ⚡</button>
+          <div class="acc-body">
+            <div>
+              <h4 style="font-size:0.98rem;font-weight:900;color:#fff;margin-bottom:6px">${a.title}</h4>
+              <p style="font-size:0.78rem;color:#94a3b8;line-height:1.5">${a.description || 'حساب موثّق وجاهز للتسليم الفوري'}</p>
+            </div>
+            <div>
+              ${isSold
+                ? `<button class="buy-btn disabled" disabled>غير متوفر حالياً 🔒</button>`
+                : `<button class="buy-btn" onclick="buyInstantAccount('${a.id}')">شراء واستلام فوري ⚡</button>`
+              }
+              ${admin ? `
+                <div class="admin-bar">
+                  <button class="adm-mini" style="background:${isSold ? '#10b981' : '#f59e0b'}" onclick="toggleSoldStatus('${a.id}', '${isSold ? 'approved' : 'sold'}')">
+                    ${isSold ? 'إعادة كـ متوفر ✅' : 'تعيين غير متوفر 🔒'}
+                  </button>
+                  <button class="adm-mini" style="background:#ef4444" onclick="deleteAccount('${a.id}')">حذف 🗑️</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
         </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   function filterAcc(cat, btn) {
@@ -166,13 +238,16 @@
     else renderAccounts(allAccounts.filter(a => a.game_name === cat));
   }
 
-  function openSellModal() {
-    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
-    if (!u) { showProAlert('🔒', 'تسجيل الدخول مطلوب', 'يرجى تسجيل الدخول إلى حسابك أولاً لعرض حسابك للبيع.'); return; }
-    document.getElementById('sellModal').classList.add('show');
+  function openGallery(id) {
+    const acc = allAccounts.find(x => String(x.id) === String(id));
+    if (!acc) return;
+    const imgs = [acc.image_url, ...(Array.isArray(acc.extra_images) ? acc.extra_images : [])].filter(Boolean);
+    document.getElementById('galTitle').innerText = acc.title;
+    document.getElementById('galImages').innerHTML = imgs.map(src => `<img src="${src}" style="width:100%;border-radius:14px;border:1px solid rgba(255,255,255,0.1)">`).join('');
+    document.getElementById('galleryModal').classList.add('show');
   }
 
-  function compressAccImg(file) {
+  function compressImg(file) {
     return new Promise((resolve) => {
       const r = new FileReader();
       r.onload = (e) => {
@@ -182,7 +257,7 @@
           const scale = Math.min(1, 650 / img.width);
           c.width = img.width * scale; c.height = img.height * scale;
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          resolve(c.toDataURL('image/jpeg', 0.7));
+          resolve(c.toDataURL('image/jpeg', 0.72));
         };
         img.src = e.target.result;
       };
@@ -190,90 +265,126 @@
     });
   }
 
-  async function submitAccountForReview() {
-    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
+  async function publishNewAccount() {
+    if (!isAdminUser()) return;
     const game = document.getElementById('accGame').value;
     const title = document.getElementById('accTitle').value.trim();
     const desc = document.getElementById('accDesc').value.trim();
     const price = parseFloat(document.getElementById('accPrice').value);
-    const file = document.getElementById('accImgFile').files[0];
-    const btn = document.getElementById('sendAccBtn');
+    const email = document.getElementById('accEmail').value.trim();
+    const pass = document.getElementById('accPass').value.trim();
+    const files = Array.from(document.getElementById('accImgFiles').files || []).slice(0, 4);
+    const btn = document.getElementById('publishAccBtn');
 
-    if (!title || !price || !file) { showProAlert('⚠️', 'بيانات ناقصة', 'يرجى كتابة عنوان الحساب والسعر واختيار صورة واضحة.'); return; }
-    btn.disabled = true; btn.innerText = 'جاري الرفع للإدارة... ⏳';
+    if (!title || !price || !email || !pass || files.length === 0) {
+      alert('يرجى تعبئة العنوان والسعر والإيميل والباسورد واختيار صورة واحدة على الأقل.');
+      return;
+    }
+
+    btn.disabled = true; btn.innerText = 'جاري رفع الصور والنشر... ⏳';
     try {
-      const imgData = await compressAccImg(file);
-      const res = await fetch(SB_URL + '/rest/v1/game_accounts', {
+      const encoded = [];
+      for (const f of files) encoded.push(await compressImg(f));
+
+      const res = await fetch(`${SB_URL}/rest/v1/game_accounts`, {
         method: 'POST',
-        headers: {
-          'apikey': SB_KEY,
-          'Authorization': 'Bearer ' + SB_KEY,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal'
-        },
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          seller_email: u.email,
+          seller_email: ADMIN_EMAIL,
           game_name: game,
           title: title,
           description: desc,
           price: price,
-          image_url: imgData,
-          status: 'pending'
+          acc_email: email,
+          acc_password: pass,
+          image_url: encoded[0],
+          extra_images: encoded.slice(1),
+          status: 'approved'
         })
       });
-      if (!res.ok) throw new Error('Server rejected');
-      document.getElementById('sellModal').classList.remove('show');
-      showProAlert('✅', 'تم الإرسال بنجاح!', 'تم إرسال حسابك للإدارة للمراجعة، وسيظهر في السوق فور القبول.');
+      if (!res.ok) throw new Error('Insert failed');
+      document.getElementById('adminModal').classList.remove('show');
+      loadAccounts();
     } catch (e) {
-      showProAlert('⚠️', 'تعذر الإرسال', 'تأكد من تشغيل أمر تعطيل RLS في Supabase وحاول مجدداً.');
+      alert('حدث خطأ أثناء النشر، تأكد من تشغيل أمر SQL في Supabase.');
     } finally {
-      btn.disabled = false; btn.innerText = 'إرسال للإدارة للمراجعة ✅';
+      btn.disabled = false; btn.innerText = 'نشر الحساب في المتجر فوراً 🚀';
     }
   }
 
-  async function buyAccount(accId, title, price) {
+  async function buyInstantAccount(id) {
     const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
-    if (!u) { showProAlert('🔒', 'تسجيل الدخول مطلوب', 'يرجى تسجيل الدخول أولاً لشراء الحسابات.'); return; }
+    if (!u) { alert('يرجى تسجيل الدخول أولاً لشراء الحسابات.'); location.href = 'login.html'; return; }
 
-    const pRes = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + u.id, {
+    const acc = allAccounts.find(x => String(x.id) === String(id));
+    if (!acc || acc.status === 'sold') return;
+
+    const pRes = await fetch(`${SB_URL}/rest/v1/profiles?id=eq.${u.id}`, {
       headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
     });
     const prof = (await pRes.json())[0];
     const bal = parseFloat(prof?.balance || 0);
-    if (bal < price) { showProAlert('💳', 'الرصيد غير كافٍ', 'رصيد محفظتك الحالي أقل من سعر الحساب، يرجى شحن رصيدك أولاً.'); return; }
+    const price = parseFloat(acc.price);
 
-    await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + u.id, {
+    if (bal < price) { alert('رصيدك غير كافٍ، يرجى شحن المحفظة أولاً.'); location.href = 'deposit.html'; return; }
+
+    await fetch(`${SB_URL}/rest/v1/profiles?id=eq.${u.id}`, {
       method: 'PATCH',
       headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ balance: parseFloat((bal - price).toFixed(2)) })
     });
 
-    await fetch(SB_URL + '/rest/v1/orders_history', {
+    await fetch(`${SB_URL}/rest/v1/game_accounts?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'sold' })
+    });
+
+    await fetch(`${SB_URL}/rest/v1/orders_history`, {
       method: 'POST',
       headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         order_code: 'ACC-' + Math.floor(10000 + Math.random() * 90000),
         user_email: u.email,
         order_type: 'order',
-        service_name: 'شراء حساب: ' + title,
-        target_info: 'ID: ' + accId,
+        service_name: 'حساب فوري: ' + acc.title,
+        target_info: `Email: ${acc.acc_email} | Pass: ${acc.acc_password}`,
         amount: price,
-        status: 'pending'
+        status: 'completed'
       })
     });
 
-    await fetch(SB_URL + '/rest/v1/game_accounts?id=eq.' + accId, {
-      method: 'PATCH',
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: 'sold' })
-    });
-
-    showProAlert('🎉', 'تم حجز الحساب بنجاح!', 'تم خصم المبلغ وتسجيل طلبك، سيتواصل معك فريق الإدارة لتسليم البيانات فوراً.');
-    loadApprovedAccounts();
+    document.getElementById('delivEmail').innerText = acc.acc_email || '—';
+    document.getElementById('delivPass').innerText = acc.acc_password || '—';
+    document.getElementById('deliveryModal').classList.add('show');
+    loadAccounts();
   }
 
-  window.addEventListener('DOMContentLoaded', loadApprovedAccounts);
-</script>
+  async function toggleSoldStatus(id, newStatus) {
+    await fetch(`${SB_URL}/rest/v1/game_accounts?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus })
+    });
+    loadAccounts();
+  }
 
+  async function deleteAccount(id) {
+    if (!confirm('حذف هذا الحساب نهائياً؟')) return;
+    await fetch(`${SB_URL}/rest/v1/game_accounts?id=eq.${id}`, {
+      method: 'DELETE',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+    });
+    loadAccounts();
+  }
+
+  function copyText(elId) {
+    const txt = document.getElementById(elId).innerText;
+    navigator.clipboard.writeText(txt);
+    alert('تم النسخ بنجاح ✅');
+  }
+
+  window.addEventListener('DOMContentLoaded', initConfig);
+</script>
 </body>
 </html>
