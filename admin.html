@@ -58,6 +58,7 @@ header{background:rgba(17,22,34,0.95);backdrop-filter:blur(12px);padding:12px 4%
 .vc-minp{width:100%;padding:12px;background:#090c12;border:1px solid #2c3652;border-radius:12px;color:#fff;font-size:1.1rem;font-weight:900;text-align:center;margin:14px 0}
 .vc-mbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
+ <button class="pill-btn" id="tabBtn-accounts" onclick="switchTab('accounts')">🎮 إدارة الحسابات</button>
 </head>
  <body>
 <div class="login-gate" id="adminGate">
@@ -486,6 +487,146 @@ async function setAccStatus(id, st) {
   });
   showVcAlert('تم التحديث', st === 'approved' ? 'تم قبول الحساب ونشره للعملاء بنجاح!' : 'تم رفض الحساب.', '🎮');
   window.switchTab('accounts');
+}
+const _adminOrigSwitchTab = window.switchTab;
+window.switchTab = function(tab) {
+  if (tab === 'accounts') {
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    const activeBtn = document.getElementById('tabBtn-accounts');
+    if (activeBtn) activeBtn.classList.add('active');
+
+    const box = document.getElementById('adminListContainer');
+    box.innerHTML = `
+      <div style="background:#121622;border:1px solid rgba(6,182,212,0.35);border-radius:16px;padding:14px;margin-bottom:16px">
+        <h3 style="font-size:0.98rem;font-weight:900;color:#06b6d4;margin-bottom:10px">➕ إضافة حساب جديد للتسليم الفوري</h3>
+        <select id="admAccGame" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45">
+          <option value="Free Fire">فري فاير (Free Fire)</option>
+          <option value="PUBG Mobile">ببجي موبايل (PUBG Mobile)</option>
+          <option value="TikTok / Social">حساب تيك توك / تواصل</option>
+          <option value="أخرى">قسم آخر</option>
+        </select>
+        <input type="text" id="admAccTitle" placeholder="عنوان الحساب (مثال: فري فاير لفل 71)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45">
+        <textarea id="admAccDesc" rows="2" placeholder="مواصفات الحساب وطريقة الربط..." style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45"></textarea>
+        <input type="number" id="admAccPrice" placeholder="السعر بالدولار ($)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45">
+        <input type="text" id="admAccEmail" placeholder="🔐 إيميل أو يوزر الحساب" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #06b6d4">
+        <input type="text" id="admAccPass" placeholder="🔑 كلمة مرور الحساب (الباسورد)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fbbf24;border:1px solid #06b6d4">
+        <label style="font-size:0.74rem;color:#94a3b8;display:block;margin-bottom:4px">📸 صور الحساب (حتى 4 صور):</label>
+        <input type="file" id="admAccFiles" accept="image/*" multiple style="width:100%;padding:8px;margin-bottom:10px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45">
+        <button id="admPubBtn" onclick="adminPublishAcc()" style="width:100%;padding:12px;border-radius:11px;border:none;background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;font-weight:900;cursor:pointer">نشر الحساب في المتجر فوراً 🚀</button>
+      </div>
+      <div id="admAccList"><div style="text-align:center;color:#94a3b8;padding:15px">جاري تحميل الحسابات...</div></div>
+    `;
+    loadAdminAccountsList();
+    return;
+  }
+  if (typeof _adminOrigSwitchTab === 'function') _adminOrigSwitchTab(tab);
+};
+
+function compressAdminImg(file) {
+  return new Promise((resolve) => {
+    const r = new FileReader();
+    r.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        const scale = Math.min(1, 650 / img.width);
+        c.width = img.width * scale; c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = e.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+async function adminPublishAcc() {
+  const game = document.getElementById('admAccGame').value;
+  const title = document.getElementById('admAccTitle').value.trim();
+  const desc = document.getElementById('admAccDesc').value.trim();
+  const price = parseFloat(document.getElementById('admAccPrice').value);
+  const email = document.getElementById('admAccEmail').value.trim();
+  const pass = document.getElementById('admAccPass').value.trim();
+  const files = Array.from(document.getElementById('admAccFiles').files || []).slice(0, 4);
+  const btn = document.getElementById('admPubBtn');
+
+  if (!title || !price || !email || !pass || files.length === 0) {
+    alert('يرجى تعبئة جميع الحقول واختيار صورة واحدة على الأقل.');
+    return;
+  }
+  btn.disabled = true; btn.innerText = 'جاري الرفع والنشر... ⏳';
+  try {
+    const encoded = [];
+    for (const f of files) encoded.push(await compressAdminImg(f));
+
+    await fetch(SB_URL + '/rest/v1/game_accounts', {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        seller_email: 'vccard11@gmail.com',
+        game_name: game,
+        title: title,
+        description: desc,
+        price: price,
+        acc_email: email,
+        acc_password: pass,
+        image_url: encoded[0],
+        extra_images: encoded.slice(1),
+        status: 'approved'
+      })
+    });
+    alert('تم نشر الحساب في المتجر بنجاح! ✅');
+    window.switchTab('accounts');
+  } catch (e) {
+    alert('حدث خطأ أثناء النشر.');
+  } finally {
+    btn.disabled = false; btn.innerText = 'نشر الحساب في المتجر فوراً 🚀';
+  }
+}
+
+async function loadAdminAccountsList() {
+  const listEl = document.getElementById('admAccList');
+  const res = await fetch(SB_URL + '/rest/v1/game_accounts?order=created_at.desc', {
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+  });
+  const accs = await res.json();
+  if (!Array.isArray(accs) || accs.length === 0) {
+    listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:15px">لا توجد حسابات منشورة حالياً.</div>';
+    return;
+  }
+  listEl.innerHTML = accs.map(a => {
+    const isSold = a.status === 'sold';
+    return `
+      <div style="background:#121622;border:1px solid ${isSold ? '#ef4444' : '#232a3d'};border-radius:14px;padding:12px;margin-bottom:10px">
+        <img src="${a.image_url || ''}" style="width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:8px">
+        <div style="font-weight:900;color:#fff">${a.title} <span style="color:#fbbf24">($${parseFloat(a.price).toFixed(2)})</span></div>
+        <div style="font-size:0.75rem;color:#06b6d4;margin:4px 0">🔐 ${a.acc_email || '—'} | 🔑 ${a.acc_password || '—'}</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button onclick="adminToggleAcc('${a.id}','${isSold ? 'approved' : 'sold'}')" style="flex:1;background:${isSold ? '#10b981' : '#f59e0b'};color:#fff;border:none;padding:8px;border-radius:9px;font-weight:800;cursor:pointer">
+            ${isSold ? 'إعادة كـ متوفر ✅' : 'تعيين غير متوفر 🔒'}
+          </button>
+          <button onclick="adminDelAcc('${a.id}')" style="flex:1;background:#ef4444;color:#fff;border:none;padding:8px;border-radius:9px;font-weight:800;cursor:pointer">حذف 🗑️</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function adminToggleAcc(id, st) {
+  await fetch(SB_URL + '/rest/v1/game_accounts?id=eq.' + id, {
+    method: 'PATCH',
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: st })
+  });
+  loadAdminAccountsList();
+}
+
+async function adminDelAcc(id) {
+  if (!confirm('حذف الحساب نهائياً؟')) return;
+  await fetch(SB_URL + '/rest/v1/game_accounts?id=eq.' + id, {
+    method: 'DELETE',
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+  });
+  loadAdminAccountsList();
 }
 
 </script>
