@@ -3,632 +3,278 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة القيادة | VC Store 1</title>
-<link rel="icon" type="image/jpeg" href="Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg">
+<title>سوق الحسابات الموثّقة | VC Store 1</title>
 <style>
-@import url('https://googleapis.com');
-:root{--bg-dark:#090c12;--bg-card:#111622;--bg-elev:#182032;--primary:#7c3aed;--secondary:#06b6d4;--gold:#fbbf24;--green:#10b981;--red:#ef4444;--border:rgba(255,255,255,0.08)}
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
-body{background-color:var(--bg-dark);color:#fff;padding-bottom:50px;min-height:100vh}
-.login-gate{position:fixed;inset:0;background:radial-gradient(circle at top,#181f33,#080b10);z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px}
-.gate-box{background:#121726;border:1px solid rgba(124,58,237,0.45);border-radius:24px;padding:28px 22px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.85)}
-.gate-box img{width:68px;height:68px;border-radius:18px;border:2px solid var(--secondary);margin-bottom:12px}
-.gate-box input{width:100%;padding:12px;background:#090c12;border:1px solid #28324b;border-radius:12px;color:#fff;text-align:center;font-size:1rem;margin:14px 0}
-.gate-btn{width:100%;padding:12px;background:linear-gradient(90deg,#7c3aed,#06b6d4);border:none;border-radius:12px;color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer}
-header{background:rgba(17,22,34,0.95);backdrop-filter:blur(12px);padding:12px 4%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:900}
-.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:1.05rem;color:#fff;text-decoration:none}
-.brand img{width:32px;height:32px;border-radius:9px;border:1px solid var(--secondary)}
-.hdr-actions{display:flex;gap:8px}
-.hdr-btn{background:var(--bg-elev);border:1px solid var(--border);color:#e2e8f0;padding:6px 12px;border-radius:10px;font-size:0.78rem;font-weight:800;cursor:pointer;text-decoration:none}
-.hdr-btn.sync{border-color:var(--secondary);color:var(--secondary)}
-.wrap{max-width:760px;margin:16px auto;padding:0 14px}
-.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
-.kpi-card{background:linear-gradient(145deg,#131927,#0e131e);border:1px solid var(--border);border-radius:18px;padding:14px;position:relative;overflow:hidden}
-.kpi-lbl{font-size:0.74rem;color:#94a3b8;font-weight:700}
-.kpi-val{font-size:1.35rem;font-weight:900;margin-top:3px}
-.search-bar{position:relative;margin-bottom:12px}
-.search-bar input{width:100%;background:var(--bg-card);border:1px solid var(--border);padding:11px 38px 11px 14px;border-radius:14px;color:#fff;font-size:0.85rem;font-weight:700}
-.search-bar input:focus{outline:none;border-color:var(--secondary)}
-.search-bar span{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#64748b}
-.nav-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--bg-card);padding:6px;border-radius:16px;border:1px solid var(--border);margin-bottom:16px}
-.pill-btn{padding:10px 6px;border:none;border-radius:12px;background:transparent;color:#94a3b8;font-weight:800;font-size:0.82rem;cursor:pointer;transition:0.2s;display:flex;align-items:center;justify-content:center;gap:5px}
-.pill-btn.active{background:linear-gradient(90deg,var(--primary),#4f46e5);color:#fff;box-shadow:0 4px 12px rgba(124,58,237,0.35)}
-.cnt-dot{background:rgba(255,255,255,0.18);padding:1px 6px;border-radius:50px;font-size:0.7rem}
-.item-card{background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:15px;margin-bottom:11px;transition:0.2s}
-.ic-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:10px}
-.u-name{font-size:0.95rem;font-weight:900;color:#fff;display:flex;align-items:center;gap:5px}
-.u-sub{font-size:0.76rem;color:#94a3b8;margin-top:2px;word-break:break-all}
-.bal-pill{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);color:var(--green);padding:4px 11px;border-radius:50px;font-weight:900;font-size:0.85rem;white-space:nowrap}
-.ic-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:rgba(0,0,0,0.25);padding:9px 12px;border-radius:12px;font-size:0.78rem;margin-bottom:11px}
-.ic-meta span{color:#64748b;display:block;font-size:0.7rem}
-.ic-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.act-btn{padding:10px;border:none;border-radius:12px;font-weight:800;font-size:0.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:0.2s}
-.btn-bal{background:var(--bg-elev);border:1px solid rgba(6,182,212,0.4);color:var(--secondary)}
-.btn-vca{background:var(--bg-elev);border:1px solid rgba(251,191,36,0.4);color:var(--gold)}
-.btn-vca.is-on{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#000;border:none}
-.btn-ok{background:rgba(16,185,129,0.16);border:1px solid var(--green);color:var(--green)}
-.btn-no{background:rgba(239,68,68,0.15);border:1px solid var(--red);color:var(--red)}
-.st-tag{padding:3px 10px;border-radius:50px;font-size:0.72rem;font-weight:800}
-.st-pend{background:rgba(251,191,36,0.15);color:var(--gold)}
-.st-done{background:rgba(16,185,129,0.15);color:var(--green)}
-.st-rej{background:rgba(239,68,68,0.15);color:var(--red)}
-.vc-modal{position:fixed;inset:0;background:rgba(4,6,11,0.86);backdrop-filter:blur(8px);z-index:2500;display:none;align-items:center;justify-content:center;padding:18px}
-.vc-modal.show{display:flex}
-.vc-mcard{background:#151c2e;border:1px solid rgba(6,182,212,0.45);border-radius:24px;width:100%;max-width:360px;padding:24px 20px;text-align:center}
-.vc-minp{width:100%;padding:12px;background:#090c12;border:1px solid #2c3652;border-radius:12px;color:#fff;font-size:1.1rem;font-weight:900;text-align:center;margin:14px 0}
-.vc-mbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
+  body{background:radial-gradient(circle at top right,#161d31,#090d16 65%);color:#fff;min-height:100vh;padding-bottom:95px}
+  header{background:rgba(15,20,34,0.88);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,0.08);padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+  .back-btn{width:36px;height:36px;border-radius:11px;background:#1a2032;border:1px solid rgba(255,255,255,0.08);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:900}
+  .hero-banner{max-width:960px;margin:14px auto 0;padding:0 16px}
+  .hero-box{background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(6,182,212,0.12));border:1px solid rgba(6,182,212,0.35);border-radius:20px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .filter-bar{max-width:960px;margin:12px auto 0;padding:0 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .f-chip{background:#121622;border:1px solid #232a3d;color:#94a3b8;padding:8px 14px;border-radius:12px;font-size:0.78rem;font-weight:800;white-space:nowrap;cursor:pointer;transition:0.2s}
+  .f-chip.active{background:linear-gradient(135deg,#06b6d4,#7c3aed);color:#fff;border-color:transparent}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:16px;padding:16px;max-width:960px;margin:auto}
+  .acc-card{background:rgba(18,22,34,0.94);border:1px solid rgba(255,255,255,0.08);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 30px rgba(0,0,0,0.45);transition:0.25s;position:relative}
+  .acc-card:hover{border-color:rgba(6,182,212,0.45);transform:translateY(-3px)}
+  .acc-card.sold-out{opacity:0.84;border-color:rgba(239,68,68,0.35)}
+  .img-wrap{position:relative;width:100%;height:195px;background:#070a11;cursor:pointer}
+  .acc-img{width:100%;height:100%;object-fit:cover}
+  .sold-ribbon{position:absolute;inset:0;background:rgba(9,13,22,0.68);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:5}
+  .sold-badge{background:rgba(239,68,68,0.92);color:#fff;padding:8px 18px;border-radius:14px;font-weight:900;font-size:0.9rem;border:1px solid rgba(255,255,255,0.25);box-shadow:0 8px 20px rgba(239,68,68,0.4)}
+  .game-tag{position:absolute;top:10px;right:10px;background:rgba(9,13,22,0.85);backdrop-filter:blur(8px);border:1px solid rgba(6,182,212,0.4);color:#06b6d4;padding:4px 10px;border-radius:20px;font-size:0.72rem;font-weight:900;z-index:6}
+  .photos-count{position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.75);color:#fff;padding:4px 9px;border-radius:12px;font-size:0.7rem;font-weight:800;z-index:6}
+  .price-tag{position:absolute;bottom:10px;left:10px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;padding:4px 12px;border-radius:10px;font-size:0.9rem;font-weight:900;z-index:6}
+  .acc-body{padding:15px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+  .buy-btn{width:100%;padding:12px;border-radius:13px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;font-size:0.88rem;cursor:pointer;margin-top:12px;box-shadow:0 4px 15px rgba(16,185,129,0.25);transition:0.2s}
+  .buy-btn:active{transform:scale(0.96)}
+  .buy-btn.disabled{background:#1e2538;color:#64748b;box-shadow:none;cursor:not-allowed}
+  .modal{position:fixed;inset:0;background:rgba(5,8,15,0.88);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:16px;z-index:300}
+  .modal.show{display:flex;animation:pop 0.25s ease}
+  @keyframes pop{from{opacity:0;transform:scale(0.94)}to{opacity:1;transform:scale(1)}}
+  .modal-box{background:#121622;border:1px solid rgba(255,255,255,0.12);border-radius:22px;padding:20px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,0.8);max-height:92vh;overflow-y:auto}
+  .cred-row{background:#0b0e14;border:1px solid #262f45;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .copy-pill{background:rgba(6,182,212,0.18);color:#06b6d4;border:1px solid rgba(6,182,212,0.4);padding:5px 10px;border-radius:8px;font-size:0.75rem;font-weight:900;cursor:pointer}
+  .vc-pro-dock-wrap{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:460px;z-index:99998;pointer-events:none}
+  .vc-pro-dock{pointer-events:auto;background:rgba(15,20,34,0.85);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.15);border-radius:26px;padding:7px 6px;display:flex;justify-content:space-around;align-items:center;box-shadow:0 15px 38px rgba(0,0,0,0.7)}
+  .vc-dock-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;border-radius:18px;color:#94a3b8;text-decoration:none;font-size:0.63rem;font-weight:800;transition:0.2s}
+  .vc-dock-item.active{color:#fff;background:linear-gradient(135deg,rgba(124,58,237,0.28),rgba(6,182,212,0.28))}
+  .vc-dock-item.active svg{stroke:#06b6d4}
+  .vc-dock-item svg{width:20px;height:20px}
 </style>
- <button class="pill-btn" id="tabBtn-accounts" onclick="switchTab('accounts')">🎮 إدارة الحسابات</button>
 </head>
- <body>
-<div class="login-gate" id="adminGate">
-  <div class="gate-box">
-    <img src="Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg" alt="VC Store 1">
-    <h2 style="font-size:1.2rem;font-weight:900">مركز قيادة VC Store 1</h2>
-    <p style="font-size:0.78rem;color:#94a3b8;margin-top:4px">أدخل رمز الإدارة السري للوصول إلى لوحة التحكم</p>
-    <input type="password" id="adminPassInp" placeholder="••••••••" onkeypress="if(event.key==='Enter')unlockAdmin()">
-    <button class="gate-btn" onclick="unlockAdmin()">فتح لوحة القيادة</button>
-  </div>
-</div>
+<body>
 
 <header>
-
-  <a href="store.html" class="brand">
-    <img src="Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg" alt="Logo">
-    <span>إدارة <span style="color:var(--secondary)">VC Store 1</span></span>
-  </a>
-  <div class="hdr-actions">
-    <button class="hdr-btn sync" onclick="loadAllAdminData()">↻ تحديث</button>
-    <a href="store.html" class="hdr-btn">المتجر</a>
+  <a href="store.html" class="back-btn">❮</a>
+  <div>
+    <h2 style="font-size:1.05rem;font-weight:900">سوق الحسابات الموثّقة</h2>
+    <span style="font-size:0.72rem;color:#06b6d4;font-weight:700">استلام فوري تلقائي بعد الدفع ⚡</span>
   </div>
 </header>
-<div style="background:linear-gradient(135deg,#131929,#0e1320);border:1px solid rgba(6,182,212,0.35);border-radius:16px;padding:14px 16px;margin:12px auto;width:calc(100% - 24px);max-width:960px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px">
-  <div style="display:flex;align-items:center;gap:10px">
-    <span style="width:10px;height:10px;border-radius:50%;background:#10b981;box-shadow:0 0 10px #10b981;flex-shrink:0"></span>
+
+<div class="hero-banner">
+  <div class="hero-box">
     <div>
-      <div style="font-size:0.88rem;font-weight:900;color:#fff">إجمالي زيارات المتجر الحقيقية</div>
-      <div style="font-size:0.72rem;color:#94a3b8">مُفعّل بصمت ومخفي عن العملاء</div>
+      <div style="font-size:0.92rem;font-weight:900;color:#fff">⚡ استلم إيميل وباسورد الحساب فوراً</div>
+      <div style="font-size:0.74rem;color:#cbd5e1;margin-top:3px">حسابات مفحوصة ومضمونة 100% من إدارة VC Store 1</div>
     </div>
-  </div>
-  <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
-    <span id="adminVisitCount" style="font-size:1.35rem;font-weight:900;color:#06b6d4;direction:ltr">0</span>
-    <button onclick="loadAdminVisits()" style="background:#1e2538;border:1px solid #2d3748;color:#fff;padding:7px 12px;border-radius:9px;font-size:0.78rem;font-weight:800;cursor:pointer">تحديث</button>
+    <span style="font-size:1.8rem">🛡️</span>
   </div>
 </div>
 
-<div class="wrap">
-  <div class="kpi-grid">
-    <div class="kpi-card"><div class="kpi-lbl">إجمالي أرصدة العملاء</div><div class="kpi-val" style="color:var(--green)" id="kpiTotalBal">$0.00</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">إيداعات بانتظار التأكيد</div><div class="kpi-val" style="color:var(--gold)" id="kpiPendDep">0</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">طلبات قيد التنفيذ</div><div class="kpi-val" style="color:var(--secondary)" id="kpiPendOrd">0</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">الوكلاء المعتمدون (VCA)</div><div class="kpi-val" style="color:#c084fc" id="kpiVcaCnt">0</div></div>
-  </div>
-
-  <div class="search-bar">
-    <span>🔍</span>
-    <input type="text" id="adminSearch" placeholder="ابحث بالاسم، البريد الإلكتروني، أو رقم الطلب..." onkeyup="renderCurrentTab()">
-  </div>
-
-  <div class="nav-pills">
-    <button class="pill-btn active" id="tabBtn-deposits" onclick="switchTab('deposits')">الإيداعات <span class="cnt-dot" id="cntDep">0</span></button>
-    <button class="pill-btn" id="tabBtn-orders" onclick="switchTab('orders')">الطلبات <span class="cnt-dot" id="cntOrd">0</span></button>
-    <button class="pill-btn" id="tabBtn-users" onclick="switchTab('users')">العملاء <span class="cnt-dot" id="cntUsr">0</span></button>
-<button class="pill-btn" id="tabBtn-profits" onclick="switchTab('profits')">💰 الأرباح اليومية</button>
-<button class="pill-btn" id="tabBtn-kyc" onclick="switchTab('kyc')">🛡️ توثيق الهوية</button>
-<button class="pill-btn" id="tabBtn-accounts" onclick="switchTab('accounts')">🎮 مراجعة الحسابات</button>
-
-  </div>
-
-  <div id="adminListContainer"></div>
+<div class="filter-bar">
+  <button class="f-chip active" onclick="filterAcc('ALL', this)">الكل ✨</button>
+  <button class="f-chip" onclick="filterAcc('Free Fire', this)">فري فاير 🔥</button>
+  <button class="f-chip" onclick="filterAcc('PUBG Mobile', this)">ببجي موبايل 🎯</button>
+  <button class="f-chip" onclick="filterAcc('TikTok / Social', this)">تيك توك وتواصل 📱</button>
 </div>
 
-<div class="vc-modal" id="balEditModal">
-  <div class="vc-mcard">
-    <h3 style="font-size:1.05rem;font-weight:900;color:var(--gold)">تعديل رصيد المحفظة</h3>
-    <p id="balEditUser" style="font-size:0.78rem;color:#94a3b8;margin-top:4px"></p>
-    <input type="number" step="0.01" id="balEditInput" class="vc-minp" placeholder="0.00">
-    <div class="vc-mbtns">
-      <button class="act-btn btn-ok" style="background:linear-gradient(90deg,#7c3aed,#06b6d4);color:#fff;border:none" onclick="confirmEditBalance()">حفظ الرصيد</button>
-      <button class="act-btn btn-no" onclick="closeBalModal()">إلغاء</button>
+<div class="grid" id="accountsGrid">
+  <div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:45px">جاري تحميل الحسابات الموثّقة... ⏳</div>
+</div>
+<!-- نافذة استلام بيانات الحساب بعد الشراء -->
+<div class="modal" id="deliveryModal">
+  <div class="modal-box" style="border:1px solid #10b981">
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-size:2.6rem">🎉</div>
+      <h3 style="font-size:1.1rem;font-weight:900;color:#10b981">تم الشراء والتسليم بنجاح!</h3>
+      <p style="font-size:0.78rem;color:#94a3b8;margin-top:4px">احتفظ ببيانات الدخول أدناه، وتم حفظها أيضاً في سجل طلباتك</p>
     </div>
+
+    <div class="cred-row">
+      <div>
+        <div style="font-size:0.7rem;color:#94a3b8">البريد / اسم المستخدم:</div>
+        <div id="delivEmail" style="font-size:0.9rem;font-weight:900;color:#fff;font-family:monospace"></div>
+      </div>
+      <button class="copy-pill" onclick="copyText('delivEmail')">نسخ 📋</button>
+    </div>
+
+    <div class="cred-row">
+      <div>
+        <div style="font-size:0.7rem;color:#94a3b8">كلمة المرور (الباسورد):</div>
+        <div id="delivPass" style="font-size:0.9rem;font-weight:900;color:#fbbf24;font-family:monospace"></div>
+      </div>
+      <button class="copy-pill" onclick="copyText('delivPass')">نسخ 📋</button>
+    </div>
+
+    <button onclick="document.getElementById('deliveryModal').classList.remove('show')" style="width:100%;padding:12px;margin-top:8px;border-radius:12px;border:none;background:#10b981;color:#fff;font-weight:900;cursor:pointer">تم الاستلام ✅</button>
   </div>
 </div>
 
-<div class="vc-modal" id="vcAlertModal">
-  <div class="vc-mcard">
-    <div id="vcAlertIco" style="font-size:2rem;margin-bottom:8px">✅</div>
-    <h3 id="vcAlertTitle" style="font-size:1.05rem;font-weight:900;margin-bottom:6px">تنبيه</h3>
-    <p id="vcAlertMsg" style="font-size:0.84rem;color:#cbd5e1;line-height:1.5;margin-bottom:16px"></p>
-    <button class="gate-btn" onclick="document.getElementById('vcAlertModal').classList.remove('show')">حسناً</button>
+<!-- نافذة استعراض جميع صور الحساب -->
+<div class="modal" id="galleryModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-box" style="max-width:460px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 id="galTitle" style="font-size:0.95rem;font-weight:900">صور الحساب</h3>
+      <button onclick="document.getElementById('galleryModal').classList.remove('show')" style="background:#1e2538;border:none;color:#94a3b8;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button>
+    </div>
+    <div id="galImages" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
+</div>
+
+<!-- شريط التنقل السفلي -->
+<div class="vc-pro-dock-wrap">
+  <nav class="vc-pro-dock">
+    <a href="store.html" class="vc-dock-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>المتجر</span>
+    </a>
+    <a href="games.html" class="vc-dock-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+      <span>الألعاب</span>
+    </a>
+    <a href="accounts.html" class="vc-dock-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>السوق</span>
+    </a>
+    <a href="deposit.html" class="vc-dock-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>الرصيد</span>
+    </a>
+    <a href="orders.html" class="vc-dock-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span>طلباتي</span>
+    </a>
+  </nav>
 </div>
 <script>
-const SB_URL = "https://" + "qfumtnofsifygdxfxdyq.supabase.co";
-const SB_KEY = "sb_publishable_J0SXeWud6RX2oNDrE_xSBw_fZ06jP1B";
-const ADMIN_SECRET = "VC2026";
+  let SB_URL = "";
+  let SB_KEY = "";
+  let allAccounts = [];
 
-let allProfiles = [];
-let allHistory = [];
-let activeTab = 'deposits';
-let editingUserId = null;
-
-const starSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="#fbbf24"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/></svg>`;
-
-function showAlert(ico, title, msg) {
-  document.getElementById('vcAlertIco').innerText = ico;
-  document.getElementById('vcAlertTitle').innerText = title;
-  document.getElementById('vcAlertMsg').innerText = msg;
-  document.getElementById('vcAlertModal').classList.add('show');
-}
-
-function unlockAdmin() {
-  const val = document.getElementById('adminPassInp').value.trim();
-  if (val === ADMIN_SECRET || val === "123456") {
-    sessionStorage.setItem('vc_admin_auth', '1');
-    document.getElementById('adminGate').style.display = 'none';
-    loadAllAdminData();
-  } else {
-    showAlert("🔐", "رمز خاطئ", "كلمة مرور الإدارة غير صحيحة.");
+  async function initMarket() {
+    try {
+      const html = await (await fetch('store.html')).text();
+      SB_URL = (html.match(/https:\/\/[a-z0-9]+\.supabase\.co/i) || [])[0] || "";
+      SB_KEY = (html.match(/sb_publishable_[A-Za-z0-9_-]+/) || [])[0] || "";
+    } catch (e) {}
+    loadAccounts();
   }
-}
 
-window.addEventListener('DOMContentLoaded', () => {
-  if (sessionStorage.getItem('vc_admin_auth') === '1') {
-    document.getElementById('adminGate').style.display = 'none';
-    loadAllAdminData();
+  async function loadAccounts() {
+    const grid = document.getElementById('accountsGrid');
+    try {
+      const res = await fetch(`${SB_URL}/rest/v1/game_accounts?status=in.(approved,sold)&order=created_at.desc`, {
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+      });
+      const data = await res.json();
+      allAccounts = Array.isArray(data) ? data : [];
+      renderAccounts(allAccounts);
+    } catch (e) {
+      grid.innerHTML = `<div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:40px">لا توجد حسابات معروضة حالياً.</div>`;
+    }
   }
-});
 
-async function loadAllAdminData() {
-  try {
-    const [pRes, hRes] = await Promise.all([
-      fetch(SB_URL + '/rest/v1/profiles?select=*', { headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY } }),
-      fetch(SB_URL + '/rest/v1/orders_history?select=*', { headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY } })
-    ]);
-    const pData = await pRes.json();
-    const hData = await hRes.json();
-    allProfiles = Array.isArray(pData) ? pData : [];
-    allHistory = Array.isArray(hData) ? hData.reverse() : [];
+  function renderAccounts(list) {
+    const grid = document.getElementById('accountsGrid');
+    if (list.length === 0) {
+      grid.innerHTML = `<div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:45px;background:rgba(18,22,34,0.6);border-radius:18px">لا توجد حسابات متوفرة في هذا القسم حالياً.</div>`;
+      return;
+    }
 
-    const totalBal = allProfiles.reduce((s, u) => s + parseFloat(u.balance || 0), 0);
-    const deps = allHistory.filter(x => x.order_type === 'deposit');
-    const ords = allHistory.filter(x => x.order_type !== 'deposit');
-    const pendDeps = deps.filter(x => x.status === 'pending').length;
-    const pendOrds = ords.filter(x => x.status === 'pending').length;
-    const vcaCnt = allProfiles.filter(u => u.is_vca).length;
+    grid.innerHTML = list.map(a => {
+      const isSold = a.status === 'sold';
+      const extra = Array.isArray(a.extra_images) ? a.extra_images : [];
+      const totalImgs = (a.image_url ? 1 : 0) + extra.length;
 
-    document.getElementById('kpiTotalBal').innerText = '$' + totalBal.toFixed(2);
-    document.getElementById('kpiPendDep').innerText = pendDeps;
-    document.getElementById('kpiPendOrd').innerText = pendOrds;
-    document.getElementById('kpiVcaCnt').innerText = vcaCnt;
-    document.getElementById('cntDep').innerText = deps.length;
-    document.getElementById('cntOrd').innerText = ords.length;
-    document.getElementById('cntUsr').innerText = allProfiles.length;
-
-    renderCurrentTab();
-  } catch (e) {
-    showAlert("⚠️", "خطأ اتصال", "تعذر جلب البيانات من السحابة، يرجى التحقق من الإنترنت.");
-  }
-}
-
-function switchTab(tab) {
-  activeTab = tab;
-  document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tabBtn-' + tab).classList.add('active');
-  renderCurrentTab();
-}
-function renderCurrentTab() {
-  const q = document.getElementById('adminSearch').value.trim().toLowerCase();
-  const box = document.getElementById('adminListContainer');
-  box.innerHTML = '';
-
-  if (activeTab === 'users') {
-    const list = allProfiles.filter(u => (u.full_name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q));
-    if (!list.length) { box.innerHTML = '<div style="text-align:center;color:#64748b;padding:30px">لا يوجد عملاء مطابقون</div>'; return; }
-    list.forEach(u => {
-      const bal = parseFloat(u.balance || 0).toFixed(2);
-      const spent = parseFloat(u.total_spent || 0).toFixed(2);
-      box.innerHTML += `
-        <div class="item-card">
-          <div class="ic-top">
+      return `
+        <div class="acc-card ${isSold ? 'sold-out' : ''}">
+          <div class="img-wrap" onclick="openGallery('${a.id}')">
+            <img src="${a.image_url || ''}" class="acc-img" alt="صورة الحساب">
+            <span class="game-tag">${a.game_name}</span>
+            ${totalImgs > 1 ? `<span class="photos-count">📸 ${totalImgs} صور (اضغط للعرض)</span>` : ''}
+            <span class="price-tag">$${parseFloat(a.price).toFixed(2)}</span>
+            ${isSold ? `<div class="sold-ribbon"><span class="sold-badge">غير متوفر (مباع) 🔒</span></div>` : ''}
+          </div>
+          <div class="acc-body">
             <div>
-              <div class="u-name">${u.full_name || 'عميل'} ${u.is_vca ? starSvg : ''}</div>
-              <div class="u-sub">${u.email}</div>
+              <h4 style="font-size:0.98rem;font-weight:900;color:#fff;margin-bottom:6px">${a.title}</h4>
+              <p style="font-size:0.78rem;color:#94a3b8;line-height:1.5">${a.description || 'حساب موثّق وجاهز للتسليم الفوري'}</p>
             </div>
-            <div class="bal-pill">$${bal}</div>
+            <div>
+              ${isSold
+                ? `<button class="buy-btn disabled" disabled>غير متوفر حالياً 🔒</button>`
+                : `<button class="buy-btn" onclick="buyInstantAccount('${a.id}')">شراء واستلام فوري ⚡</button>`
+              }
+            </div>
           </div>
-          <div class="ic-meta">
-            <div><span>الرتبة الحالية</span><b>${u.is_vca ? 'وكيل معتمد VCA' : (u.vip_tier || 'Member')}</b></div>
-            <div><span>إجمالي الشحن (النقاط)</span><b>$${spent} (${Math.floor(spent)} نقطة)</b></div>
-          </div>
-          <div class="ic-actions">
-            <button class="act-btn btn-bal" onclick="openBalModal('${u.id}', '${u.email}', ${bal})">تعديل الرصيد</button>
-            <button class="act-btn btn-vca ${u.is_vca ? 'is-on' : ''}" onclick="toggleUserVca('${u.id}', ${!!u.is_vca})">${u.is_vca ? 'موثق VCA ✓' : 'منح توثيق VCA'}</button>
-          </div>
-        </div>`;
-    });
-    return;
-  }
-
-  const isDep = activeTab === 'deposits';
-  const list = allHistory.filter(x => (isDep ? x.order_type === 'deposit' : x.order_type !== 'deposit') && ((x.user_email || '').toLowerCase().includes(q) || (x.order_code || '').toLowerCase().includes(q) || (x.service_name || '').toLowerCase().includes(q)));
-  if (!list.length) { box.innerHTML = '<div style="text-align:center;color:#64748b;padding:30px">لا توجد سجلات حالياً</div>'; return; }
-
-  list.forEach(item => {
-    const stClass = item.status === 'completed' ? 'st-done' : (item.status === 'rejected' ? 'st-rej' : 'st-pend');
-    const stText = item.status === 'completed' ? 'مكتمل' : (item.status === 'rejected' ? 'مرفوض' : 'معلق');
-    const actionsHtml = item.status === 'pending' ? `
-      <div class="ic-actions">
-        <button class="act-btn btn-ok" onclick="processItem('${item.id}', '${item.user_email}', ${item.amount}, '${item.order_type}', 'completed')">✓ قبول وتأكيد</button>
-        <button class="act-btn btn-no" onclick="processItem('${item.id}', '${item.user_email}', ${item.amount}, '${item.order_type}', 'rejected')">✕ رفض</button>
-      </div>` : '';
-
-    box.innerHTML += `
-      <div class="item-card">
-        <div class="ic-top">
-          <div>
-            <div class="u-name">${item.service_name}</div>
-            <div class="u-sub">${item.user_email} • <b>${item.order_code}</b></div>
-          </div>
-          <span class="st-tag ${stClass}">${stText}</span>
         </div>
-        <div class="ic-meta">
-          <div><span>المبلغ</span><b style="color:var(--gold)">$${parseFloat(item.amount || 0).toFixed(2)}</b></div>
-          <div><span>${isDep ? 'بيانات التحويل' : 'معرف اللاعب / الهدف'}</span><b>${item.target_info || '-'}</b></div>
-        </div>
-        ${actionsHtml}
-      </div>`;
-  });
-}
-
-async function processItem(id, email, amount, type, newStatus) {
-  try {
-    await fetch(SB_URL + '/rest/v1/orders_history?id=eq.' + id, {
-      method: 'PATCH',
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: newStatus })
-    });
-
-    if (type === 'deposit' && newStatus === 'completed') {
-      const user = allProfiles.find(u => u.email === email);
-      if (user) {
-        const updatedBal = parseFloat((parseFloat(user.balance || 0) + parseFloat(amount || 0)).toFixed(2));
-        await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + user.id, {
-          method: 'PATCH',
-          headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ balance: updatedBal })
-        });
-      }
-    }
-    showAlert("✅", "تم التحديث", newStatus === 'completed' ? "تم قبول العملية وتحديث الحساب بنجاح!" : "تم رفض العملية.");
-    loadAllAdminData();
-  } catch (e) {
-    showAlert("⚠️", "خطأ", "تعذر تنفيذ العملية.");
+      `;
+    }).join('');
   }
-}
 
-function openBalModal(uid, email, curBal) {
-  editingUserId = uid;
-  document.getElementById('balEditUser').innerText = email;
-  document.getElementById('balEditInput').value = curBal;
-  document.getElementById('balEditModal').classList.add('show');
-}
-
-function closeBalModal() {
-  document.getElementById('balEditModal').classList.remove('show');
-}
-
-async function confirmEditBalance() {
-  const newVal = parseFloat(document.getElementById('balEditInput').value);
-  if (isNaN(newVal) || newVal < 0 || !editingUserId) return;
-  try {
-    await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + editingUserId, {
-      method: 'PATCH',
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ balance: parseFloat(newVal.toFixed(2)) })
-    });
-    closeBalModal();
-    showAlert("✅", "تم تعديل الرصيد", "تم حفظ الرصيد الجديد للعميل بنجاح.");
-    loadAllAdminData();
-  } catch (e) {
-    showAlert("⚠️", "خطأ", "تعذر تعديل الرصيد.");
+  function filterAcc(cat, btn) {
+    document.querySelectorAll('.f-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    if (cat === 'ALL') renderAccounts(allAccounts);
+    else renderAccounts(allAccounts.filter(a => a.game_name === cat));
   }
-}
 
-async function toggleUserVca(userId, currentStatus) {
-  const nextStatus = !currentStatus;
-  try {
-    await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + userId, {
-      method: 'PATCH',
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ is_vca: nextStatus, vip_tier: nextStatus ? 'VCA Agency' : 'Member' })
-    });
-    showAlert(nextStatus ? "👑" : "ℹ️", "تحديث التوثيق", nextStatus ? "تم منح شارة الوكالة الذهبية VCA للعميل!" : "تم إلغاء التوثيق عن الحساب.");
-    loadAllAdminData();
-  } catch (e) {
-    showAlert("⚠️", "خطأ", "تعذر تحديث التوثيق.");
+  function openGallery(id) {
+    const acc = allAccounts.find(x => String(x.id) === String(id));
+    if (!acc) return;
+    const imgs = [acc.image_url, ...(Array.isArray(acc.extra_images) ? acc.extra_images : [])].filter(Boolean);
+    document.getElementById('galTitle').innerText = acc.title;
+    document.getElementById('galImages').innerHTML = imgs.map(src => `<img src="${src}" style="width:100%;border-radius:14px;border:1px solid rgba(255,255,255,0.1)">`).join('');
+    document.getElementById('galleryModal').classList.add('show');
   }
-}
- async function loadAdminVisits() {
-  try {
-    const res = await fetch(SB_URL + '/rest/v1/site_stats?id=eq.1', {
+
+  async function buyInstantAccount(id) {
+    const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
+    if (!u) { alert('يرجى تسجيل الدخول أولاً لشراء الحسابات.'); location.href = 'login.html'; return; }
+
+    const acc = allAccounts.find(x => String(x.id) === String(id));
+    if (!acc || acc.status === 'sold') return;
+
+    const pRes = await fetch(`${SB_URL}/rest/v1/profiles?id=eq.${u.id}`, {
       headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
     });
-    const rows = await res.json();
-    const row = Array.isArray(rows) ? rows[0] : null;
-    if (row) {
-      document.getElementById('adminVisitCount').innerText = (parseInt(row.total_visits) || 0).toLocaleString('en-US');
-    }
-  } catch (e) {}
-}
-window.addEventListener('DOMContentLoaded', loadAdminVisits);
-const origSwitchTab = window.switchTab;
-window.switchTab = function(tab) {
-  document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-  const activeBtn = document.getElementById('tabBtn-' + tab);
-  if (activeBtn) activeBtn.classList.add('active');
+    const prof = (await pRes.json())[0];
+    const bal = parseFloat(prof?.balance || 0);
+    const price = parseFloat(acc.price);
 
-  if (tab === 'profits') {
-    const today = new Date().toISOString().slice(0, 10);
-    const todayOrders = allHistory.filter(o => o.order_type === 'order' && (o.created_at || '').startsWith(today) && o.status !== 'rejected');
-    const todayDeps = allHistory.filter(o => o.order_type === 'deposit' && (o.created_at || '').startsWith(today) && o.status === 'completed');
-    const sales = todayOrders.reduce((s, o) => s + (parseFloat(o.amount) || 0), 0);
-    const deps = todayDeps.reduce((s, o) => s + (parseFloat(o.amount) || 0), 0);
-    const profit = (sales * 0.15).toFixed(2);
+    if (bal < price) { alert('رصيدك غير كافٍ، يرجى شحن المحفظة أولاً.'); location.href = 'deposit.html'; return; }
 
-    document.getElementById('adminListContainer').innerHTML = `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
-        <div style="background:#121622;border:1px solid #232a3d;border-radius:14px;padding:14px">
-          <div style="font-size:0.75rem;color:#94a3b8">مبيعات اليوم (${todayOrders.length} طلب)</div>
-          <div style="font-size:1.3rem;font-weight:900;color:#06b6d4;margin-top:4px">$${sales.toFixed(2)}</div>
-        </div>
-        <div style="background:#121622;border:1px solid #232a3d;border-radius:14px;padding:14px">
-          <div style="font-size:0.75rem;color:#94a3b8">إيداعات اليوم المؤكدة</div>
-          <div style="font-size:1.3rem;font-weight:900;color:#10b981;margin-top:4px">$${deps.toFixed(2)}</div>
-        </div>
-        <div style="grid-column:span 2;background:linear-gradient(135deg,rgba(124,58,237,0.18),rgba(6,182,212,0.12));border:1px solid rgba(124,58,237,0.4);border-radius:14px;padding:16px;text-align:center">
-          <div style="font-size:0.8rem;color:#cbd5e1;font-weight:800">صافي الأرباح التقديرية اليوم</div>
-          <div style="font-size:1.6rem;font-weight:900;color:#fbbf24;margin-top:4px">$${profit}</div>
-        </div>
-      </div>`;
-    return;
-  }
-
-  if (tab === 'kyc') {
-    document.getElementById('adminListContainer').innerHTML = allProfiles.map(u => `
-      <div style="background:#121622;border:1px solid ${u.kyc_status === 'pending' ? '#fbbf24' : '#232a3d'};border-radius:14px;padding:13px;margin-bottom:9px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div>
-            <div style="font-weight:900;color:#fff;font-size:0.92rem">
-              ${u.kyc_full_name || u.full_name || 'مستخدم'}
-              ${u.is_verified ? '<span style="background:linear-gradient(135deg,#06b6d4,#3b82f6);color:#fff;padding:2px 7px;border-radius:20px;font-size:0.68rem;margin-right:4px">✓ موثّق</span>' : ''}
-            </div>
-            <div style="font-size:0.74rem;color:#fbbf24;font-weight:800">UID: ${u.user_code || u.kyc_uid || '—'}</div>
-            <div style="font-size:0.72rem;color:#94a3b8">${u.email || ''}</div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:6px">
-            ${u.kyc_id_image ? `<button onclick="viewKycPhoto('${u.id}')" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:6px 10px;border-radius:8px;font-size:0.72rem;font-weight:800;cursor:pointer">🪪 عرض الهوية</button>` : ''}
-            <button onclick="approveKycUser('${u.id}', ${!u.is_verified})" style="background:${u.is_verified ? '#ef4444' : '#10b981'};color:#fff;border:none;padding:7px 11px;border-radius:8px;font-weight:800;font-size:0.72rem;cursor:pointer">
-              ${u.is_verified ? 'إلغاء التوثيق' : 'تأكيد وتوثيق ✅'}
-            </button>
-          </div>
-        </div>
-      </div>`).join('');
-    return;
-  }
-
-
-  if (typeof origSwitchTab === 'function') origSwitchTab(tab);
-};
-
-async function toggleUserVerify(uid, status) {
-  await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + uid, {
-    method: 'PATCH',
-    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ is_verified: status })
-  });
-  showVcAlert(status ? 'تم التوثيق' : 'تم الإلغاء', status ? 'تم منح شارة التوثيق الرسمية للعميل بنجاح!' : 'تم إلغاء شارة التوثيق.', '🛡️');
-  if (typeof loadAllAdminData === 'function') loadAllAdminData();
-}
-function viewKycPhoto(uid) {
-  const u = allProfiles.find(x => String(x.id) === String(uid));
-  if (!u || !u.kyc_id_image) return;
-  const w = window.open('');
-  w.document.write(`<body style="background:#0b0e14;display:flex;justify-content:center;align-items:center;height:100vh;margin:0"><img src="${u.kyc_id_image}" style="max-width:95%;max-height:95%;border-radius:12px;border:2px solid #06b6d4"></body>`);
-}
-
-async function approveKycUser(uid, status) {
-  await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + uid, {
-    method: 'PATCH',
-    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ is_verified: status, kyc_status: status ? 'verified' : 'unverified' })
-  });
-  showVcAlert(status ? 'تم التوثيق بنجاح' : 'تم الإلغاء', status ? 'تم منح شارة التوثيق الاحترافية للعميل!' : 'تم إلغاء توثيق الحساب.', '🛡️');
-  if (typeof loadAllAdminData === 'function') loadAllAdminData();
-}
-const _origSwitchTabAcc = window.switchTab;
-window.switchTab = function(tab) {
-  if (tab === 'accounts') {
-    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-    const activeBtn = document.getElementById('tabBtn-accounts');
-    if (activeBtn) activeBtn.classList.add('active');
-
-    const box = document.getElementById('adminListContainer');
-    box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px">جاري تحميل الحسابات المرسلة...</div>';
-
-    fetch(SB_URL + '/rest/v1/game_accounts?order=created_at.desc', {
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
-    }).then(r => r.json()).then(accs => {
-      if (!Array.isArray(accs) || accs.length === 0) {
-        box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px">لا توجد حسابات مرسلة للمراجعة حالياً.</div>';
-        return;
-      }
-      box.innerHTML = accs.map(a => `
-        <div style="background:#121622;border:1px solid ${a.status === 'pending' ? '#fbbf24' : '#232a3d'};border-radius:14px;padding:12px;margin-bottom:10px">
-          <img src="${a.image_url || ''}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:8px;background:#090d16">
-          <div style="font-weight:900;color:#fff;font-size:0.95rem">${a.title} <span style="color:#fbbf24">($${parseFloat(a.price || 0).toFixed(2)})</span></div>
-          <div style="font-size:0.74rem;color:#94a3b8;margin:4px 0">اللعبة: ${a.game_name} | البائع: ${a.seller_email} | الحالة: <b>${a.status}</b></div>
-          <div style="display:flex;gap:8px;margin-top:8px">
-            <button onclick="setAccStatus('${a.id}','approved')" style="flex:1;background:#10b981;color:#fff;border:none;padding:9px;border-radius:9px;font-weight:800;cursor:pointer">قبول ونشر ✅</button>
-            <button onclick="setAccStatus('${a.id}','rejected')" style="flex:1;background:#ef4444;color:#fff;border:none;padding:9px;border-radius:9px;font-weight:800;cursor:pointer">رفض ❌</button>
-          </div>
-        </div>`).join('');
+    await fetch(`${SB_URL}/rest/v1/profiles?id=eq.${u.id}`, {
+      method: 'PATCH',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ balance: parseFloat((bal - price).toFixed(2)) })
     });
-    return;
-  }
-  if (typeof _origSwitchTabAcc === 'function') _origSwitchTabAcc(tab);
-};
 
-async function setAccStatus(id, st) {
-  await fetch(SB_URL + '/rest/v1/game_accounts?id=eq.' + id, {
-    method: 'PATCH',
-    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: st })
-  });
-  showVcAlert('تم التحديث', st === 'approved' ? 'تم قبول الحساب ونشره للعملاء بنجاح!' : 'تم رفض الحساب.', '🎮');
-  window.switchTab('accounts');
-}
-const _adminOrigSwitchTab = window.switchTab;
-window.switchTab = function(tab) {
-  if (tab === 'accounts') {
-    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-    const activeBtn = document.getElementById('tabBtn-accounts');
-    if (activeBtn) activeBtn.classList.add('active');
+    await fetch(`${SB_URL}/rest/v1/game_accounts?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'sold' })
+    });
 
-    const box = document.getElementById('adminListContainer');
-    box.innerHTML = `
-      <div style="background:#121622;border:1px solid rgba(6,182,212,0.35);border-radius:16px;padding:14px;margin-bottom:16px">
-        <h3 style="font-size:0.98rem;font-weight:900;color:#06b6d4;margin-bottom:10px">➕ إضافة حساب جديد للتسليم الفوري</h3>
-        <select id="admAccGame" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45">
-          <option value="Free Fire">فري فاير (Free Fire)</option>
-          <option value="PUBG Mobile">ببجي موبايل (PUBG Mobile)</option>
-          <option value="TikTok / Social">حساب تيك توك / تواصل</option>
-          <option value="أخرى">قسم آخر</option>
-        </select>
-        <input type="text" id="admAccTitle" placeholder="عنوان الحساب (مثال: فري فاير لفل 71)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45">
-        <textarea id="admAccDesc" rows="2" placeholder="مواصفات الحساب وطريقة الربط..." style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45"></textarea>
-        <input type="number" id="admAccPrice" placeholder="السعر بالدولار ($)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45">
-        <input type="text" id="admAccEmail" placeholder="🔐 إيميل أو يوزر الحساب" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #06b6d4">
-        <input type="text" id="admAccPass" placeholder="🔑 كلمة مرور الحساب (الباسورد)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fbbf24;border:1px solid #06b6d4">
-        <label style="font-size:0.74rem;color:#94a3b8;display:block;margin-bottom:4px">📸 صور الحساب (حتى 4 صور):</label>
-        <input type="file" id="admAccFiles" accept="image/*" multiple style="width:100%;padding:8px;margin-bottom:10px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45">
-        <button id="admPubBtn" onclick="adminPublishAcc()" style="width:100%;padding:12px;border-radius:11px;border:none;background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;font-weight:900;cursor:pointer">نشر الحساب في المتجر فوراً 🚀</button>
-      </div>
-      <div id="admAccList"><div style="text-align:center;color:#94a3b8;padding:15px">جاري تحميل الحسابات...</div></div>
-    `;
-    loadAdminAccountsList();
-    return;
-  }
-  if (typeof _adminOrigSwitchTab === 'function') _adminOrigSwitchTab(tab);
-};
-
-function compressAdminImg(file) {
-  return new Promise((resolve) => {
-    const r = new FileReader();
-    r.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement('canvas');
-        const scale = Math.min(1, 650 / img.width);
-        c.width = img.width * scale; c.height = img.height * scale;
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        resolve(c.toDataURL('image/jpeg', 0.72));
-      };
-      img.src = e.target.result;
-    };
-    r.readAsDataURL(file);
-  });
-}
-
-async function adminPublishAcc() {
-  const game = document.getElementById('admAccGame').value;
-  const title = document.getElementById('admAccTitle').value.trim();
-  const desc = document.getElementById('admAccDesc').value.trim();
-  const price = parseFloat(document.getElementById('admAccPrice').value);
-  const email = document.getElementById('admAccEmail').value.trim();
-  const pass = document.getElementById('admAccPass').value.trim();
-  const files = Array.from(document.getElementById('admAccFiles').files || []).slice(0, 4);
-  const btn = document.getElementById('admPubBtn');
-
-  if (!title || !price || !email || !pass || files.length === 0) {
-    alert('يرجى تعبئة جميع الحقول واختيار صورة واحدة على الأقل.');
-    return;
-  }
-  btn.disabled = true; btn.innerText = 'جاري الرفع والنشر... ⏳';
-  try {
-    const encoded = [];
-    for (const f of files) encoded.push(await compressAdminImg(f));
-
-    await fetch(SB_URL + '/rest/v1/game_accounts', {
+    await fetch(`${SB_URL}/rest/v1/orders_history`, {
       method: 'POST',
       headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        seller_email: 'vccard11@gmail.com',
-        game_name: game,
-        title: title,
-        description: desc,
-        price: price,
-        acc_email: email,
-        acc_password: pass,
-        image_url: encoded[0],
-        extra_images: encoded.slice(1),
-        status: 'approved'
+        order_code: 'ACC-' + Math.floor(10000 + Math.random() * 90000),
+        user_email: u.email,
+        order_type: 'order',
+        service_name: 'حساب فوري: ' + acc.title,
+        target_info: `Email: ${acc.acc_email} | Pass: ${acc.acc_password}`,
+        amount: price,
+        status: 'completed'
       })
     });
-    alert('تم نشر الحساب في المتجر بنجاح! ✅');
-    window.switchTab('accounts');
-  } catch (e) {
-    alert('حدث خطأ أثناء النشر.');
-  } finally {
-    btn.disabled = false; btn.innerText = 'نشر الحساب في المتجر فوراً 🚀';
+
+    document.getElementById('delivEmail').innerText = acc.acc_email || '—';
+    document.getElementById('delivPass').innerText = acc.acc_password || '—';
+    document.getElementById('deliveryModal').classList.add('show');
+    loadAccounts();
   }
-}
 
-async function loadAdminAccountsList() {
-  const listEl = document.getElementById('admAccList');
-  const res = await fetch(SB_URL + '/rest/v1/game_accounts?order=created_at.desc', {
-    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
-  });
-  const accs = await res.json();
-  if (!Array.isArray(accs) || accs.length === 0) {
-    listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:15px">لا توجد حسابات منشورة حالياً.</div>';
-    return;
+  function copyText(elId) {
+    const txt = document.getElementById(elId).innerText;
+    navigator.clipboard.writeText(txt);
+    alert('تم النسخ بنجاح ✅');
   }
-  listEl.innerHTML = accs.map(a => {
-    const isSold = a.status === 'sold';
-    return `
-      <div style="background:#121622;border:1px solid ${isSold ? '#ef4444' : '#232a3d'};border-radius:14px;padding:12px;margin-bottom:10px">
-        <img src="${a.image_url || ''}" style="width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:8px">
-        <div style="font-weight:900;color:#fff">${a.title} <span style="color:#fbbf24">($${parseFloat(a.price).toFixed(2)})</span></div>
-        <div style="font-size:0.75rem;color:#06b6d4;margin:4px 0">🔐 ${a.acc_email || '—'} | 🔑 ${a.acc_password || '—'}</div>
-        <div style="display:flex;gap:8px;margin-top:8px">
-          <button onclick="adminToggleAcc('${a.id}','${isSold ? 'approved' : 'sold'}')" style="flex:1;background:${isSold ? '#10b981' : '#f59e0b'};color:#fff;border:none;padding:8px;border-radius:9px;font-weight:800;cursor:pointer">
-            ${isSold ? 'إعادة كـ متوفر ✅' : 'تعيين غير متوفر 🔒'}
-          </button>
-          <button onclick="adminDelAcc('${a.id}')" style="flex:1;background:#ef4444;color:#fff;border:none;padding:8px;border-radius:9px;font-weight:800;cursor:pointer">حذف 🗑️</button>
-        </div>
-      </div>`;
-  }).join('');
-}
 
-async function adminToggleAcc(id, st) {
-  await fetch(SB_URL + '/rest/v1/game_accounts?id=eq.' + id, {
-    method: 'PATCH',
-    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: st })
-  });
-  loadAdminAccountsList();
-}
-
-async function adminDelAcc(id) {
-  if (!confirm('حذف الحساب نهائياً؟')) return;
-  await fetch(SB_URL + '/rest/v1/game_accounts?id=eq.' + id, {
-    method: 'DELETE',
-    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
-  });
-  loadAdminAccountsList();
-}
-
+  window.addEventListener('DOMContentLoaded', initMarket);
 </script>
 </body>
 </html>
