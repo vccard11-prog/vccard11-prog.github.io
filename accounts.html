@@ -139,18 +139,10 @@
   </nav>
 </div>
 <script>
-  let SB_URL = "";
-  let SB_KEY = "";
+  const PROJECT_ID = "qfumtnofsfygdxfxdyq";
+  const SB_URL = "https://" + PROJECT_ID + ".supabase.co";
+  const SB_KEY = "sb_publishable_J0Skwu98R2z0NdRE_xSBw_fZ06jP1B";
   let allAccounts = [];
-
-  async function initMarket() {
-    try {
-      const html = await (await fetch('store.html')).text();
-      SB_URL = (html.match(/https:\/\/[a-z0-9]+\.supabase\.co/i) || [])[0] || "";
-      SB_KEY = (html.match(/sb_publishable_[A-Za-z0-9_-]+/) || [])[0] || "";
-    } catch (e) {}
-    loadAccounts();
-  }
 
   async function loadAccounts() {
     const grid = document.getElementById('accountsGrid');
@@ -158,6 +150,7 @@
       const res = await fetch(`${SB_URL}/rest/v1/game_accounts?status=in.(approved,sold)&order=created_at.desc`, {
         headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
       });
+      if (!res.ok) throw new Error('Fetch failed');
       const data = await res.json();
       allAccounts = Array.isArray(data) ? data : [];
       renderAccounts(allAccounts);
@@ -230,7 +223,8 @@
     const pRes = await fetch(`${SB_URL}/rest/v1/profiles?id=eq.${u.id}`, {
       headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
     });
-    const prof = (await pRes.json())[0];
+    const profData = await pRes.json();
+    const prof = Array.isArray(profData) ? profData[0] : null;
     const bal = parseFloat(prof?.balance || 0);
     const price = parseFloat(acc.price);
 
@@ -274,7 +268,7 @@
     alert('تم النسخ بنجاح ✅');
   }
 
-  window.addEventListener('DOMContentLoaded', initMarket);
+  window.addEventListener('DOMContentLoaded', loadAccounts);
 </script>
 </body>
 </html>
