@@ -813,6 +813,184 @@ async function adminDelAcc(id) {
     }
   };
 })();
+(function() {
+  const ADMIN_SB_URL = "https://supabase.co";
+  const ADMIN_SB_KEY = "sb_publishable_J0Skwu98R2z0NdRE_xSBw_fZ06jP1B";
+
+  const _baseSwitch = window.switchTab;
+  window.switchTab = function(tab) {
+    if (tab !== 'accounts') {
+      if (typeof _baseSwitch === 'function') _baseSwitch(tab);
+      return;
+    }
+
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    const activeBtn = document.getElementById('tabBtn-accounts');
+    if (activeBtn) activeBtn.classList.add('active');
+
+    const box = document.getElementById('adminListContainer');
+    if (!box) return;
+
+    box.innerHTML = `
+      <div style="background:#121622;border:1px solid rgba(6,182,212,0.35);border-radius:16px;padding:15px;margin-bottom:16px">
+        <h3 style="font-size:1rem;font-weight:900;color:#06b6d4;margin-bottom:10px">🎮 إضافة ونشر حساب في المتجر</h3>
+
+        <select id="admAccGame" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45">
+          <option value="Free Fire">فري فاير (Free Fire)</option>
+          <option value="PUBG Mobile">ببجي موبايل (PUBG Mobile)</option>
+          <option value="TikTok / Social">حساب تيك توك / تواصل</option>
+          <option value="أخرى">قسم آخر</option>
+        </select>
+
+        <input type="text" id="admAccTitle" placeholder="عنوان الحساب (مثال: فري فاير لفل 71)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45">
+        <textarea id="admAccDesc" rows="2" placeholder="مواصفات الحساب وطريقة الربط..." style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45"></textarea>
+        <input type="number" id="admAccPrice" placeholder="السعر بالدولار ($)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45">
+        <input type="text" id="admAccEmail" placeholder="🔐 إيميل أو يوزر الحساب (للتسليم الفوري)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #06b6d4">
+        <input type="text" id="admAccPass" placeholder="🔑 كلمة مرور الحساب (الباسورد)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:10px;background:#0b0e14;color:#fbbf24;border:1px solid #06b6d4">
+
+        <label style="font-size:0.74rem;color:#94a3b8;display:block;margin-bottom:4px">📸 صور الحساب (اختياري - حتى 4 صور):</label>
+        <input type="file" id="admAccFiles" accept="image/*" multiple style="width:100%;padding:8px;margin-bottom:12px;border-radius:10px;background:#0b0e14;color:#fff;border:1px solid #262f45">
+
+        <div style="display:flex;gap:8px">
+          <button type="button" id="btnPubLive" onclick="submitAdminAcc('approved')" style="flex:2;padding:12px;border-radius:11px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;cursor:pointer">نشر كـ متوفر 🚀</button>
+          <button type="button" id="btnPubSold" onclick="submitAdminAcc('sold')" style="flex:1;padding:12px;border-radius:11px;border:1px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.18);color:#fca5a5;font-weight:900;cursor:pointer">غير متوفر 🔒</button>
+        </div>
+      </div>
+
+      <div id="admAccList"><div style="text-align:center;color:#94a3b8;padding:15px">جاري تحميل الحسابات... ⏳</div></div>
+    `;
+
+    refreshAdminAccList();
+  };
+
+  function resizeImg(file) {
+    return new Promise((resolve) => {
+      const r = new FileReader();
+      r.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const scale = Math.min(1, 600 / img.width);
+          c.width = img.width * scale; c.height = img.height * scale;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.7));
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  window.submitAdminAcc = async function(targetStatus) {
+    const game = document.getElementById('admAccGame').value;
+    const title = document.getElementById('admAccTitle').value.trim();
+    const desc = document.getElementById('admAccDesc').value.trim();
+    const price = parseFloat(document.getElementById('admAccPrice').value);
+    const email = document.getElementById('admAccEmail').value.trim() || 'SOLD-OUT';
+    const pass = document.getElementById('admAccPass').value.trim() || '********';
+    const files = Array.from(document.getElementById('admAccFiles').files || []).slice(0, 4);
+
+    if (!title || !price) {
+      alert('يرجى إدخال عنوان الحساب والسعر على الأقل.');
+      return;
+    }
+
+    const btn = targetStatus === 'approved' ? document.getElementById('btnPubLive') : document.getElementById('btnPubSold');
+    const oldTxt = btn.innerText;
+    btn.disabled = true; btn.innerText = 'جاري الحفظ... ⏳';
+
+    try {
+      let mainImg = 'Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg';
+      let extraImgs = [];
+      if (files.length > 0) {
+        const arr = [];
+        for (const f of files) arr.push(await resizeImg(f));
+        mainImg = arr[0];
+        extraImgs = arr.slice(1);
+      }
+
+      const res = await fetch(`${ADMIN_SB_URL}/rest/v1/game_accounts`, {
+        method: 'POST',
+        headers: {
+          'apikey': ADMIN_SB_KEY,
+          'Authorization': 'Bearer ' + ADMIN_SB_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          seller_email: 'vccard11@gmail.com',
+          game_name: game,
+          title: title,
+          description: desc || 'حساب موثّق من إدارة VC Store 1',
+          price: price,
+          acc_email: email,
+          acc_password: pass,
+          image_url: mainImg,
+          extra_images: extraImgs,
+          status: targetStatus
+        })
+      });
+
+      if (!res.ok) throw new Error(await res.text());
+      alert('✅ تم نشر الحساب بنجاح!');
+      window.switchTab('accounts');
+    } catch (e) {
+      alert('❌ خطأ: ' + e.message);
+    } finally {
+      btn.disabled = false; btn.innerText = oldTxt;
+    }
+  };
+
+  window.refreshAdminAccList = async function() {
+    const listEl = document.getElementById('admAccList');
+    if (!listEl) return;
+    try {
+      const res = await fetch(`${ADMIN_SB_URL}/rest/v1/game_accounts?order=created_at.desc`, {
+        headers: { 'apikey': ADMIN_SB_KEY, 'Authorization': 'Bearer ' + ADMIN_SB_KEY }
+      });
+      const accs = await res.json();
+      if (!Array.isArray(accs) || accs.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:15px">لا توجد حسابات في قاعدة البيانات حالياً.</div>';
+        return;
+      }
+      listEl.innerHTML = accs.map(a => {
+        const isSold = a.status === 'sold';
+        return `
+          <div style="background:#121622;border:1px solid ${isSold ? '#ef4444' : '#232a3d'};border-radius:14px;padding:12px;margin-bottom:10px">
+            <img src="${a.image_url || 'Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg'}" style="width:100%;height:130px;object-fit:cover;border-radius:10px;margin-bottom:8px">
+            <div style="font-weight:900;color:#fff">${a.title} <span style="color:#fbbf24">($${parseFloat(a.price).toFixed(2)})</span></div>
+            <div style="font-size:0.75rem;color:#06b6d4;margin:4px 0">🔐 ${a.acc_email || '—'} | 🔑 ${a.acc_password || '—'}</div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button onclick="changeAccState('${a.id}','${isSold ? 'approved' : 'sold'}')" style="flex:1;background:${isSold ? '#10b981' : '#f59e0b'};color:#fff;border:none;padding:8px;border-radius:9px;font-weight:800;cursor:pointer">
+                ${isSold ? 'إعادة كـ متوفر ✅' : 'تعيين غير متوفر 🔒'}
+              </button>
+              <button onclick="removeAccItem('${a.id}')" style="flex:1;background:#ef4444;color:#fff;border:none;padding:8px;border-radius:9px;font-weight:800;cursor:pointer">حذف 🗑️</button>
+            </div>
+          </div>`;
+      }).join('');
+    } catch (e) {
+      listEl.innerHTML = '<div style="text-align:center;color:#ef4444;padding:15px">تعذر الاتصال بالسيرفر.</div>';
+    }
+  };
+
+  window.changeAccState = async function(id, st) {
+    await fetch(`${ADMIN_SB_URL}/rest/v1/game_accounts?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: { 'apikey': ADMIN_SB_KEY, 'Authorization': 'Bearer ' + ADMIN_SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: st })
+    });
+    refreshAdminAccList();
+  };
+
+  window.removeAccItem = async function(id) {
+    if (!confirm('حذف هذا الحساب نهائياً؟')) return;
+    await fetch(`${ADMIN_SB_URL}/rest/v1/game_accounts?id=eq.${id}`, {
+      method: 'DELETE',
+      headers: { 'apikey': ADMIN_SB_KEY, 'Authorization': 'Bearer ' + ADMIN_SB_KEY }
+    });
+    refreshAdminAccList();
+  };
+})();
 
 </script>
 </body>
