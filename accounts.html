@@ -270,5 +270,80 @@
 
   window.addEventListener('DOMContentLoaded', loadAccounts);
 </script>
+<style>
+  .empty-showcase-banner {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(18, 22, 34, 0.9));
+    border: 1px dashed rgba(239, 68, 68, 0.45);
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .showcase-visual {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 900;
+  }
+</style>
+
+<script>
+  const _origRenderAccounts = window.renderAccounts;
+  window.renderAccounts = function(list) {
+    if (Array.isArray(list) && list.length > 0) {
+      if (typeof _origRenderAccounts === 'function') _origRenderAccounts(list);
+      return;
+    }
+
+    const grid = document.getElementById('accountsGrid');
+    if (!grid) return;
+
+    const demoSlots = [
+      { game: 'Free Fire', title: 'حساب فري فاير VIP (لفل 70+)', desc: 'أسلحة مطورة وسكنات نادرة • تسليم فوري', price: '18.00', bg: 'linear-gradient(135deg,#1e1b4b,#311042)', icon: '🔥' },
+      { game: 'PUBG Mobile', title: 'حساب ببجي موبايل مشحون (كونكر)', desc: 'بدلات ميثك وأسلحة قابلة للتطوير • مضمون 100%', price: '25.00', bg: 'linear-gradient(135deg,#0f172a,#1e3a5f)', icon: '🎯' },
+      { game: 'TikTok / Social', title: 'حساب تيك توك (10K متابع حقيقي)', desc: 'مفعّل البث المباشر والربح • تسليم كامل البيانات', price: '15.00', bg: 'linear-gradient(135deg,#18181b,#3f1d38)', icon: '📱' },
+      { game: 'Free Fire', title: 'حساب فري فاير ساكورا / فاير باس', desc: 'حساب قديم وموثّق بالكامل • جاهز للنقل', price: '30.00', bg: 'linear-gradient(135deg,#172554,#1e1b4b)', icon: '💎' }
+    ];
+
+    grid.innerHTML = `
+      <div class="empty-showcase-banner">
+        <div>
+          <div style="font-size:0.88rem;font-weight:900;color:#fca5a5">🔔 جميع الدفعات الحالية نفدت بالكامل!</div>
+          <div style="font-size:0.74rem;color:#cbd5e1;margin-top:2px">يتم إضافة دفعات جديدة يومياً من قِبل إدارة VC Store 1</div>
+        </div>
+        <span style="font-size:1.5rem">⏳</span>
+      </div>
+      ${demoSlots.map(s => `
+        <div class="acc-card sold-out">
+          <div class="img-wrap" style="background:${s.bg};cursor:default">
+            <div class="showcase-visual">
+              <span style="font-size:2.6rem;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.6))">${s.icon}</span>
+              <span style="font-size:0.75rem;color:#94a3b8">${s.game}</span>
+            </div>
+            <span class="game-tag">${s.game}</span>
+            <span class="price-tag">$${s.price}</span>
+            <div class="sold-ribbon"><span class="sold-badge">غير متوفر حالياً 🔒</span></div>
+          </div>
+          <div class="acc-body">
+            <div>
+              <h4 style="font-size:0.96rem;font-weight:900;color:#fff;margin-bottom:5px">${s.title}</h4>
+              <p style="font-size:0.76rem;color:#94a3b8;line-height:1.5">${s.desc}</p>
+            </div>
+            <button class="buy-btn disabled" disabled>غير متوفر (نفدت الكمية) 🔒</button>
+          </div>
+        </div>
+      `).join('')}
+    `;
+  };
+</script>
+
 </body>
 </html>
