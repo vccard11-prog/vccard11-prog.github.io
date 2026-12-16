@@ -647,6 +647,55 @@ async function adminPublishAcc() {
     btn.disabled = false; btn.innerText = 'نشر الحساب في المتجر فوراً 🚀';
   }
 }
+async function loadAdminAccountsList() {
+  const listEl = document.getElementById('admAccList');
+  if (!listEl) return;
+  try {
+    const res = await fetch(SB_URL + '/rest/v1/game_accounts?order=created_at.desc', {
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+    });
+    const accs = await res.json();
+    if (!Array.isArray(accs) || accs.length === 0) {
+      listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:15px">لا توجد حسابات منشورة حالياً.</div>';
+      return;
+    }
+    listEl.innerHTML = accs.map(a => {
+      const isSold = a.status === 'sold';
+      return `
+        <div style="background:#121622;border:1px solid ${isSold ? '#ef4444' : '#232a3d'};border-radius:14px;padding:12px;margin-bottom:10px">
+          <img src="${a.image_url || ''}" style="width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:8px">
+          <div style="font-weight:900;color:#fff">${a.title} <span style="color:#fbbf24">($${parseFloat(a.price).toFixed(2)})</span></div>
+          <div style="font-size:0.75rem;color:#06b6d4;margin:4px 0">🔐 ${a.acc_email || '—'} | 🔑 ${a.acc_password || '—'}</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button onclick="adminToggleAcc('${a.id}','${isSold ? 'approved' : 'sold'}')" style="flex:1;background:${isSold ? '#10b981' : '#f59e0b'};color:#fff;border:none;padding:8px;border-radius:9px;font-weight:800;cursor:pointer">
+              ${isSold ? 'إعادة كـ متوفر ✅' : 'تعيين غير متوفر 🔒'}
+            </button>
+            <button onclick="adminDelAcc('${a.id}')" style="flex:1;background:#ef4444;color:#fff;border:none;padding:8px;border-radius:9px;font-weight:800;cursor:pointer">حذف 🗑️</button>
+          </div>
+        </div>`;
+    }).join('');
+  } catch (e) {
+    listEl.innerHTML = '<div style="text-align:center;color:#ef4444;padding:15px">تعذر تحميل القائمة.</div>';
+  }
+}
+
+async function adminToggleAcc(id, st) {
+  await fetch(SB_URL + '/rest/v1/game_accounts?id=eq.' + id, {
+    method: 'PATCH',
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: st })
+  });
+  loadAdminAccountsList();
+}
+
+async function adminDelAcc(id) {
+  if (!confirm('حذف الحساب نهائياً؟')) return;
+  await fetch(SB_URL + '/rest/v1/game_accounts?id=eq.' + id, {
+    method: 'DELETE',
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+  });
+  loadAdminAccountsList();
+}
 
 </script>
 </body>
