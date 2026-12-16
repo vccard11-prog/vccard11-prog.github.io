@@ -696,6 +696,123 @@ async function adminDelAcc(id) {
   });
   loadAdminAccountsList();
 }
+(function() {
+  const _adminSwitchHook = window.switchTab;
+  window.switchTab = function(tab) {
+    if (typeof _adminSwitchHook === 'function') _adminSwitchHook(tab);
+
+    if (tab === 'accounts') {
+      setTimeout(() => {
+        const pubBtn = document.getElementById('admPubBtn');
+        if (pubBtn && !document.getElementById('admPublishSoldBtn')) {
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'display:flex;gap:8px;margin-top:8px';
+          wrap.innerHTML = `
+            <button type="button" id="admPublishSoldBtn" onclick="adminPublishAsSold()" style="flex:1;padding:11px;border-radius:11px;border:1px solid rgba(239,68,68,0.45);background:rgba(239,68,68,0.16);color:#fca5a5;font-weight:900;font-size:0.8rem;cursor:pointer">
+              نشر كـ "غير متوفر" 🔒
+            </button>
+            <button type="button" id="admSeedDemoBtn" onclick="adminSeedShowcaseCards()" style="flex:1;padding:11px;border-radius:11px;border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.14);color:#fbbf24;font-weight:900;font-size:0.8rem;cursor:pointer">
+              إضافة 4 بطاقات عرض ✨
+            </button>
+          `;
+          pubBtn.parentNode.insertBefore(wrap, pubBtn.nextSibling);
+        }
+      }, 80);
+    }
+  };
+
+  // 1. نشر حساب فردي بوضعية "غير متوفر حالياً" (حتى بدون إدخال إيميل وباسورد)
+  window.adminPublishAsSold = async function() {
+    const game = document.getElementById('admAccGame').value;
+    const title = document.getElementById('admAccTitle').value.trim();
+    const desc = document.getElementById('admAccDesc').value.trim();
+    const price = parseFloat(document.getElementById('admAccPrice').value);
+    const files = Array.from(document.getElementById('admAccFiles').files || []).slice(0, 4);
+    const btn = document.getElementById('admPublishSoldBtn');
+
+    if (!title || !price) {
+      alert('يرجى كتابة عنوان الحساب والسعر على الأقل.');
+      return;
+    }
+
+    btn.disabled = true; btn.innerText = 'جاري النشر... ⏳';
+    try {
+      let imgUrl = 'Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg';
+      let extra = [];
+      if (files.length > 0 && typeof compressAdminImg === 'function') {
+        const encoded = [];
+        for (const f of files) encoded.push(await compressAdminImg(f));
+        imgUrl = encoded[0];
+        extra = encoded.slice(1);
+      }
+
+      const res = await fetch(SB_URL + '/rest/v1/game_accounts', {
+        method: 'POST',
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          seller_email: 'vccard11@gmail.com',
+          game_name: game,
+          title: title,
+          description: desc || 'تم البيع بنجاح • انتظر الدفعة القادمة',
+          price: price,
+          acc_email: 'SOLD-OUT',
+          acc_password: '********',
+          image_url: imgUrl,
+          extra_images: extra,
+          status: 'sold'
+        })
+      });
+      if (!res.ok) throw new Error('Failed');
+      alert('تمت إضافة بطاقة "غير متوفر" إلى قسم الحسابات فوراً! 🔒');
+      window.switchTab('accounts');
+    } catch (e) {
+      alert('حدث خطأ أثناء الإضافة.');
+    } finally {
+      btn.disabled = false; btn.innerText = 'نشر كـ "غير متوفر" 🔒';
+    }
+  };
+
+  // 2. إضافة 4 بطاقات عرض فاخرة (غير متوفر) بضغطة واحدة لملء واجهة السوق
+  window.adminSeedShowcaseCards = async function() {
+    if (!confirm('سيتم إضافة 4 بطاقات عرض فاخرة (بشارة غير متوفر 🔒) في قسم الحسابات فوراً، هل تود المتابعة؟')) return;
+    const btn = document.getElementById('admSeedDemoBtn');
+    btn.disabled = true; btn.innerText = 'جاري الإضافة... ⏳';
+
+    const samples = [
+      { game_name: 'Free Fire', title: 'حساب فري فاير VIP (لفل 72 + أسلحة مطورة)', description: 'مربوط جوجل • سكنات نادرة وفاير باس قديم • تسليم فوري', price: 22.00 },
+      { game_name: 'PUBG Mobile', title: 'حساب ببجي موبايل مشحون (كونكر + بدلات ميثك)', description: 'ربط نظيف بالكامل • جاهز للنقل الفوري', price: 35.00 },
+      { game_name: 'TikTok / Social', title: 'حساب تيك توك (15K متابع حقيقي + بث مباشر)', description: 'حساب نشط وخالٍ من المخالفات • تسليم كامل البيانات', price: 18.00 },
+      { game_name: 'Free Fire', title: 'حساب فري فاير ساكورا النادر 🔥', description: 'حساب أسطوري ومضمون 100% من إدارة VC Store 1', price: 45.00 }
+    ];
+
+    try {
+      for (const s of samples) {
+        await fetch(SB_URL + '/rest/v1/game_accounts', {
+          method: 'POST',
+          headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            seller_email: 'vccard11@gmail.com',
+            game_name: s.game_name,
+            title: s.title,
+            description: s.description,
+            price: s.price,
+            acc_email: 'SOLD-OUT',
+            acc_password: '********',
+            image_url: 'Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg',
+            extra_images: [],
+            status: 'sold'
+          })
+        });
+      }
+      alert('تمت إضافة الـ 4 بطاقات بنجاح! ستظهر الآن في قسم الحسابات بستايل احترافي ✨');
+      window.switchTab('accounts');
+    } catch (e) {
+      alert('تعذرت الإضافة، تحقق من الاتصال.');
+    } finally {
+      btn.disabled = false; btn.innerText = 'إضافة 4 بطاقات عرض ✨';
+    }
+  };
+})();
 
 </script>
 </body>
