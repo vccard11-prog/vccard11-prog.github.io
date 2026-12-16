@@ -17,7 +17,7 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:16px;padding:16px;max-width:960px;margin:auto}
   .acc-card{background:rgba(18,22,34,0.94);border:1px solid rgba(255,255,255,0.08);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 30px rgba(0,0,0,0.45);transition:0.25s;position:relative}
   .acc-card:hover{border-color:rgba(6,182,212,0.45);transform:translateY(-3px)}
-  .acc-card.sold-out{opacity:0.84;border-color:rgba(239,68,68,0.35)}
+  .acc-card.sold-out{opacity:0.86;border-color:rgba(239,68,68,0.35)}
   .img-wrap{position:relative;width:100%;height:195px;background:#070a11;cursor:pointer}
   .acc-img{width:100%;height:100%;object-fit:cover}
   .sold-ribbon{position:absolute;inset:0;background:rgba(9,13,22,0.68);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:5}
@@ -70,9 +70,7 @@
   <button class="f-chip" onclick="filterAcc('TikTok / Social', this)">تيك توك وتواصل 📱</button>
 </div>
 
-<div class="grid" id="accountsGrid">
-  <div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:45px">جاري تحميل الحسابات الموثّقة... ⏳</div>
-</div>
+<div class="grid" id="accountsGrid"></div>
 <!-- نافذة استلام بيانات الحساب بعد الشراء -->
 <div class="modal" id="deliveryModal">
   <div class="modal-box" style="border:1px solid #10b981">
@@ -139,30 +137,73 @@
   </nav>
 </div>
 <script>
+  // ==========================================
+  // ✏️ أضف أو عدّل حساباتك يدوياً من هنا بكل سهولة:
+  // ==========================================
+  const MANUAL_ACCOUNTS = [
+    {
+      id: "m1",
+      game_name: "Free Fire",
+      title: "حساب فري فاير لفل 71 + أسلحة مطورة 🔥",
+      description: "مربوط جوجل • سكنات نادرة وفاير باس • تسليم فوري",
+      price: 18.00,
+      image_url: "Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg",
+      extra_images: [],
+      status: "sold", // غيّرها إلى "approved" لتجعله متوفراً للشراء
+      acc_email: "example@gmail.com",
+      acc_password: "Password123"
+    },
+    {
+      id: "m2",
+      game_name: "PUBG Mobile",
+      title: "حساب ببجي موبايل مشحون (كونكر + ميثك) 🎯",
+      description: "ربط نظيف بالكامل • جاهز للنقل الفوري",
+      price: 25.00,
+      image_url: "Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg",
+      extra_images: [],
+      status: "sold",
+      acc_email: "pubg@gmail.com",
+      acc_password: "Password123"
+    },
+    {
+      id: "m3",
+      game_name: "TikTok / Social",
+      title: "حساب تيك توك (15K متابع + بث مباشر) 📱",
+      description: "حساب نشط وخالٍ من المخالفات • تسليم كامل البيانات",
+      price: 15.00,
+      image_url: "Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg",
+      extra_images: [],
+      status: "sold",
+      acc_email: "tiktok@gmail.com",
+      acc_password: "Password123"
+    }
+  ];
+
   const PROJECT_ID = "qfumtnofsfygdxfxdyq";
   const SB_URL = "https://" + PROJECT_ID + ".supabase.co";
   const SB_KEY = "sb_publishable_J0Skwu98R2z0NdRE_xSBw_fZ06jP1B";
-  let allAccounts = [];
+  let allAccounts = [...MANUAL_ACCOUNTS];
 
-  async function loadAccounts() {
-    const grid = document.getElementById('accountsGrid');
+  async function initMarket() {
+    renderAccounts(allAccounts); // عرض فوري بدون انتظار
     try {
       const res = await fetch(`${SB_URL}/rest/v1/game_accounts?status=in.(approved,sold)&order=created_at.desc`, {
         headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
       });
-      if (!res.ok) throw new Error('Fetch failed');
-      const data = await res.json();
-      allAccounts = Array.isArray(data) ? data : [];
-      renderAccounts(allAccounts);
-    } catch (e) {
-      grid.innerHTML = `<div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:40px">لا توجد حسابات معروضة حالياً.</div>`;
-    }
+      if (res.ok) {
+        const dbData = await res.json();
+        if (Array.isArray(dbData) && dbData.length > 0) {
+          allAccounts = [...dbData, ...MANUAL_ACCOUNTS];
+          renderAccounts(allAccounts);
+        }
+      }
+    } catch (e) {}
   }
 
   function renderAccounts(list) {
     const grid = document.getElementById('accountsGrid');
-    if (list.length === 0) {
-      grid.innerHTML = `<div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:45px;background:rgba(18,22,34,0.6);border-radius:18px">لا توجد حسابات متوفرة في هذا القسم حالياً.</div>`;
+    if (!list || list.length === 0) {
+      grid.innerHTML = `<div style="text-align:center;color:#94a3b8;grid-column:1/-1;padding:45px">لا توجد حسابات في هذا القسم حالياً.</div>`;
       return;
     }
 
@@ -174,11 +215,11 @@
       return `
         <div class="acc-card ${isSold ? 'sold-out' : ''}">
           <div class="img-wrap" onclick="openGallery('${a.id}')">
-            <img src="${a.image_url || ''}" class="acc-img" alt="صورة الحساب">
+            <img src="${a.image_url || 'Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg'}" class="acc-img" alt="صورة الحساب">
             <span class="game-tag">${a.game_name}</span>
             ${totalImgs > 1 ? `<span class="photos-count">📸 ${totalImgs} صور (اضغط للعرض)</span>` : ''}
             <span class="price-tag">$${parseFloat(a.price).toFixed(2)}</span>
-            ${isSold ? `<div class="sold-ribbon"><span class="sold-badge">غير متوفر (مباع) 🔒</span></div>` : ''}
+            ${isSold ? `<div class="sold-ribbon"><span class="sold-badge">غير متوفر حالياً 🔒</span></div>` : ''}
           </div>
           <div class="acc-body">
             <div>
@@ -187,7 +228,7 @@
             </div>
             <div>
               ${isSold
-                ? `<button class="buy-btn disabled" disabled>غير متوفر حالياً 🔒</button>`
+                ? `<button class="buy-btn disabled" disabled>غير متوفر (مباع) 🔒</button>`
                 : `<button class="buy-btn" onclick="buyInstantAccount('${a.id}')">شراء واستلام فوري ⚡</button>`
               }
             </div>
@@ -236,11 +277,16 @@
       body: JSON.stringify({ balance: parseFloat((bal - price).toFixed(2)) })
     });
 
-    await fetch(`${SB_URL}/rest/v1/game_accounts?id=eq.${id}`, {
-      method: 'PATCH',
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: 'sold' })
-    });
+    if (!String(id).startsWith('m')) {
+      await fetch(`${SB_URL}/rest/v1/game_accounts?id=eq.${id}`, {
+        method: 'PATCH',
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'sold' })
+      });
+    } else {
+      acc.status = 'sold';
+      renderAccounts(allAccounts);
+    }
 
     await fetch(`${SB_URL}/rest/v1/orders_history`, {
       method: 'POST',
@@ -259,7 +305,6 @@
     document.getElementById('delivEmail').innerText = acc.acc_email || '—';
     document.getElementById('delivPass').innerText = acc.acc_password || '—';
     document.getElementById('deliveryModal').classList.add('show');
-    loadAccounts();
   }
 
   function copyText(elId) {
@@ -268,82 +313,7 @@
     alert('تم النسخ بنجاح ✅');
   }
 
-  window.addEventListener('DOMContentLoaded', loadAccounts);
+  window.addEventListener('DOMContentLoaded', initMarket);
 </script>
-<style>
-  .empty-showcase-banner {
-    grid-column: 1 / -1;
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(18, 22, 34, 0.9));
-    border: 1px dashed rgba(239, 68, 68, 0.45);
-    border-radius: 18px;
-    padding: 14px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 4px;
-  }
-  .showcase-visual {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font-weight: 900;
-  }
-</style>
-
-<script>
-  const _origRenderAccounts = window.renderAccounts;
-  window.renderAccounts = function(list) {
-    if (Array.isArray(list) && list.length > 0) {
-      if (typeof _origRenderAccounts === 'function') _origRenderAccounts(list);
-      return;
-    }
-
-    const grid = document.getElementById('accountsGrid');
-    if (!grid) return;
-
-    const demoSlots = [
-      { game: 'Free Fire', title: 'حساب فري فاير VIP (لفل 70+)', desc: 'أسلحة مطورة وسكنات نادرة • تسليم فوري', price: '18.00', bg: 'linear-gradient(135deg,#1e1b4b,#311042)', icon: '🔥' },
-      { game: 'PUBG Mobile', title: 'حساب ببجي موبايل مشحون (كونكر)', desc: 'بدلات ميثك وأسلحة قابلة للتطوير • مضمون 100%', price: '25.00', bg: 'linear-gradient(135deg,#0f172a,#1e3a5f)', icon: '🎯' },
-      { game: 'TikTok / Social', title: 'حساب تيك توك (10K متابع حقيقي)', desc: 'مفعّل البث المباشر والربح • تسليم كامل البيانات', price: '15.00', bg: 'linear-gradient(135deg,#18181b,#3f1d38)', icon: '📱' },
-      { game: 'Free Fire', title: 'حساب فري فاير ساكورا / فاير باس', desc: 'حساب قديم وموثّق بالكامل • جاهز للنقل', price: '30.00', bg: 'linear-gradient(135deg,#172554,#1e1b4b)', icon: '💎' }
-    ];
-
-    grid.innerHTML = `
-      <div class="empty-showcase-banner">
-        <div>
-          <div style="font-size:0.88rem;font-weight:900;color:#fca5a5">🔔 جميع الدفعات الحالية نفدت بالكامل!</div>
-          <div style="font-size:0.74rem;color:#cbd5e1;margin-top:2px">يتم إضافة دفعات جديدة يومياً من قِبل إدارة VC Store 1</div>
-        </div>
-        <span style="font-size:1.5rem">⏳</span>
-      </div>
-      ${demoSlots.map(s => `
-        <div class="acc-card sold-out">
-          <div class="img-wrap" style="background:${s.bg};cursor:default">
-            <div class="showcase-visual">
-              <span style="font-size:2.6rem;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.6))">${s.icon}</span>
-              <span style="font-size:0.75rem;color:#94a3b8">${s.game}</span>
-            </div>
-            <span class="game-tag">${s.game}</span>
-            <span class="price-tag">$${s.price}</span>
-            <div class="sold-ribbon"><span class="sold-badge">غير متوفر حالياً 🔒</span></div>
-          </div>
-          <div class="acc-body">
-            <div>
-              <h4 style="font-size:0.96rem;font-weight:900;color:#fff;margin-bottom:5px">${s.title}</h4>
-              <p style="font-size:0.76rem;color:#94a3b8;line-height:1.5">${s.desc}</p>
-            </div>
-            <button class="buy-btn disabled" disabled>غير متوفر (نفدت الكمية) 🔒</button>
-          </div>
-        </div>
-      `).join('')}
-    `;
-  };
-</script>
-
 </body>
 </html>
