@@ -254,7 +254,7 @@
     document.getElementById('galleryModal').classList.add('show');
   }
 
-    async function buyInstantAccount(id) {
+      async function buyInstantAccount(id) {
     const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
     if (!u || !u.id) {
       alert('🔒 يرجى تسجيل الدخول أولاً لشراء الحسابات.');
@@ -271,8 +271,12 @@
     btn.innerText = 'جاري التحقق من الرصيد... ⏳';
 
     try {
-      const apiUrl = "https://" + PROJECT_ID + ".supabase.co";
-      const apiKey = SB_KEY;
+      // سحب رابط السيرفر والمفتاح الصحيحين من store.html تلقائياً لضمان الاتصال 100%
+      const storeHtml = await (await fetch('store.html')).text();
+      const apiUrl = (storeHtml.match(/https:\/\/[a-z0-9]+\.supabase\.co/i) || [])[0];
+      const apiKey = (storeHtml.match(/sb_publishable_[A-Za-z0-9_-]+/) || [])[0];
+
+      if (!apiUrl || !apiKey) throw new Error('تعذر قراءة إعدادات السيرفر من المتجر');
 
       const pRes = await fetch(`${apiUrl}/rest/v1/profiles?id=eq.${u.id}`, {
         headers: { 'apikey': apiKey, 'Authorization': 'Bearer ' + apiKey }
@@ -338,7 +342,7 @@
       }
     }
   }
-
+ 
 </script>
 </body>
 </html>
