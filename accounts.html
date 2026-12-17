@@ -176,9 +176,21 @@
       status: "sold",
       acc_email: "tiktok@gmail.com",
       acc_password: "Password123"
+    }, 
+   {
+      id: "m4",
+      game_name: "PUBG  / Social",
+      title: "حساب تيك توك (15K متابع + بث باشر) 📱",
+      description: "حساب نشط وخالٍ من المخالفات • تسليم كامل البيانات",
+      price: 15.00,
+      image_url: "Gemini_Generated_Image_k8lwiwk8lwiwk8lw.jpeg",
+      extra_images: [],
+      status: "sold",
+      acc_email: "vccard11gmail.com",
+      acc_password: "Password123"
     }
-  ];
-
+  ]; 
+ 
   const PROJECT_ID = "qfumtnofsfygdxfxdyq";
   const SB_URL = "https://" + PROJECT_ID + ".supabase.co";
   const SB_KEY = "sb_publishable_J0Skwu98R2z0NdRE_xSBw_fZ06jP1B";
@@ -254,26 +266,7 @@
     document.getElementById('galleryModal').classList.add('show');
   }
 
-      async function   // ربط العملات تلقائياً مع عملة المتجر المختارة (دولار أو ليرة سورية)
-  function getCurrencyPrice(usdPrice) {
-    const cur = localStorage.getItem('vc_currency') || 'USD';
-    const rate = parseFloat(localStorage.getItem('vc_syp_rate') || '12000');
-    if (cur === 'SYP') {
-      return Math.round(usdPrice * rate).toLocaleString('en-US') + ' ل.س';
-    }
-    return '$' + parseFloat(usdPrice).toFixed(2);
-  }
-
-  // تحديث عرض الأسعار بالعملة المختارة فور تحميل الصفحة
-  const _origRenderAcc = window.renderAccounts;
-  window.renderAccounts = function(list) {
-    _origRenderAcc(list);
-    document.querySelectorAll('.price-tag').forEach((tag, idx) => {
-      if (list[idx]) tag.innerText = getCurrencyPrice(list[idx].price);
-    });
-  };
-
-  async function buyInstantAccount(id) {
+      async function   buyInstantAccount(id) {
     const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
     if (!u || !u.id) {
       alert('🔒 يرجى تسجيل الدخول أولاً لشراء الحسابات.');
@@ -290,8 +283,12 @@
     btn.innerText = 'جاري التحقق من الرصيد... ⏳';
 
     try {
-      const apiUrl = "https://supabase.co";
-      const apiKey = "sb_publishable_J0Skwu98R2z0NdRE_xSBw_fZ06jP1B";
+      // سحب رابط السيرفر والمفتاح الصحيحين من store.html تلقائياً لضمان الاتصال 100%
+      const storeHtml = await (await fetch('store.html')).text();
+      const apiUrl = (storeHtml.match(/https:\/\/[a-z0-9]+\.supabase\.co/i) || [])[0];
+      const apiKey = (storeHtml.match(/sb_publishable_[A-Za-z0-9_-]+/) || [])[0];
+
+      if (!apiUrl || !apiKey) throw new Error('تعذر قراءة إعدادات السيرفر من المتجر');
 
       const pRes = await fetch(`${apiUrl}/rest/v1/profiles?id=eq.${u.id}`, {
         headers: { 'apikey': apiKey, 'Authorization': 'Bearer ' + apiKey }
@@ -304,7 +301,7 @@
       const price = parseFloat(acc.price);
 
       if (bal < price) {
-        alert(`💳 رصيدك الحالي (${getCurrencyPrice(bal)}) أقل من سعر الحساب (${getCurrencyPrice(price)}). يرجى شحن محفظتك أولاً.`);
+        alert(`💳 رصيدك الحالي ($${bal.toFixed(2)}) أقل من سعر الحساب ($${price.toFixed(2)}). يرجى شحن محفظتك أولاً.`);
         location.href = 'deposit.html';
         return;
       }
@@ -326,7 +323,7 @@
         });
       }
       acc.status = 'sold';
-      window.renderAccounts(allAccounts);
+      renderAccounts(allAccounts);
 
       // 3. تسجيل الطلب مع بيانات الحساب في سجل المشتري
       await fetch(`${apiUrl}/rest/v1/orders_history`, {
@@ -357,6 +354,7 @@
       }
     }
   }
+ 
 
 </script>
 </body>
