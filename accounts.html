@@ -254,66 +254,91 @@
     document.getElementById('galleryModal').classList.add('show');
   }
 
-  async function buyInstantAccount(id) {
+    async function buyInstantAccount(id) {
     const u = JSON.parse(localStorage.getItem('vc_user') || 'null');
-    if (!u) { alert('يرجى تسجيل الدخول أولاً لشراء الحسابات.'); location.href = 'login.html'; return; }
+    if (!u || !u.id) {
+      alert('🔒 يرجى تسجيل الدخول أولاً لشراء الحسابات.');
+      location.href = 'login.html';
+      return;
+    }
 
     const acc = allAccounts.find(x => String(x.id) === String(id));
     if (!acc || acc.status === 'sold') return;
 
-    const pRes = await fetch(`${SB_URL}/rest/v1/profiles?id=eq.${u.id}`, {
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
-    });
-    const profData = await pRes.json();
-    const prof = Array.isArray(profData) ? profData[0] : null;
-    const bal = parseFloat(prof?.balance || 0);
-    const price = parseFloat(acc.price);
+    const btn = event.currentTarget || event.target;
+    const oldText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = 'جاري التحقق من الرصيد... ⏳';
 
-    if (bal < price) { alert('رصيدك غير كافٍ، يرجى شحن المحفظة أولاً.'); location.href = 'deposit.html'; return; }
+    try {
+      const apiUrl = "https://" + PROJECT_ID + ".supabase.co";
+      const apiKey = SB_KEY;
 
-    await fetch(`${SB_URL}/rest/v1/profiles?id=eq.${u.id}`, {
-      method: 'PATCH',
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ balance: parseFloat((bal - price).toFixed(2)) })
-    });
-
-    if (!String(id).startsWith('m')) {
-      await fetch(`${SB_URL}/rest/v1/game_accounts?id=eq.${id}`, {
-        method: 'PATCH',
-        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: 'sold' })
+      const pRes = await fetch(`${apiUrl}/rest/v1/profiles?id=eq.${u.id}`, {
+        headers: { 'apikey': apiKey, 'Authorization': 'Bearer ' + apiKey }
       });
-    } else {
+      if (!pRes.ok) throw new Error('تعذر الاتصال بالمحفظة');
+
+      const profData = await pRes.json();
+      const prof = Array.isArray(profData) ? profData[0] : null;
+      const bal = parseFloat(prof?.balance || 0);
+      const price = parseFloat(acc.price);
+
+      if (bal < price) {
+        alert(`💳 رصيدك الحالي ($${bal.toFixed(2)}) أقل من سعر الحساب ($${price.toFixed(2)}). يرجى شحن محفظتك أولاً.`);
+        location.href = 'deposit.html';
+        return;
+      }
+
+      // 1. خصم السعر من محفظة العميل
+      const patchBal = await fetch(`${apiUrl}/rest/v1/profiles?id=eq.${u.id}`, {
+        method: 'PATCH',
+        headers: { 'apikey': apiKey, 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ balance: parseFloat((bal - price).toFixed(2)) })
+      });
+      if (!patchBal.ok) throw new Error('تعذر خصم الرصيد');
+
+      // 2. تحويل حالة الحساب إلى غير متوفر (مباع)
+      if (!String(id).startsWith('m')) {
+        await fetch(`${apiUrl}/rest/v1/game_accounts?id=eq.${id}`, {
+          method: 'PATCH',
+          headers: { 'apikey': apiKey, 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'sold' })
+        });
+      }
       acc.status = 'sold';
       renderAccounts(allAccounts);
+
+      // 3. تسجيل الطلب مع بيانات الحساب في سجل المشتري
+      await fetch(`${apiUrl}/rest/v1/orders_history`, {
+        method: 'POST',
+        headers: { 'apikey': apiKey, 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          order_code: 'ACC-' + Math.floor(10000 + Math.random() * 90000),
+          user_email: u.email,
+          order_type: 'order',
+          service_name: 'حساب فوري: ' + acc.title,
+          target_info: `Email: ${acc.acc_email} | Pass: ${acc.acc_password}`,
+          amount: price,
+          status: 'completed'
+        })
+      });
+
+      // 4. عرض نافذة استلام الإيميل والباسورد فوراً
+      document.getElementById('delivEmail').innerText = acc.acc_email || '—';
+      document.getElementById('delivPass').innerText = acc.acc_password || '—';
+      document.getElementById('deliveryModal').classList.add('show');
+
+    } catch (err) {
+      alert('⚠️ حدث خطأ: ' + err.message);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = oldText;
+      }
     }
-
-    await fetch(`${SB_URL}/rest/v1/orders_history`, {
-      method: 'POST',
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        order_code: 'ACC-' + Math.floor(10000 + Math.random() * 90000),
-        user_email: u.email,
-        order_type: 'order',
-        service_name: 'حساب فوري: ' + acc.title,
-        target_info: `Email: ${acc.acc_email} | Pass: ${acc.acc_password}`,
-        amount: price,
-        status: 'completed'
-      })
-    });
-
-    document.getElementById('delivEmail').innerText = acc.acc_email || '—';
-    document.getElementById('delivPass').innerText = acc.acc_password || '—';
-    document.getElementById('deliveryModal').classList.add('show');
   }
 
-  function copyText(elId) {
-    const txt = document.getElementById(elId).innerText;
-    navigator.clipboard.writeText(txt);
-    alert('تم النسخ بنجاح ✅');
-  }
-
-  window.addEventListener('DOMContentLoaded', initMarket);
 </script>
 </body>
 </html>
